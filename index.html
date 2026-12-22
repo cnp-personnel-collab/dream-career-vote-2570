@@ -568,176 +568,221 @@
           <label for="admin-pin-input" id="admin-pin-label" class="block text-xs font-bold text-slate-200 mb-1">รหัสผ่านผู้ดูแลระบบ / Admin Password</label>
           <div class="relative flex items-center">
             <input id="admin-pin-input" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl gala-input px-4 py-2.5 pr-12 text-sm font-mono tracking-wider" />
-            <button id="btn-toggle-password-vis" type="button" onclick="toggleAdminPasswordVisibility()" aria-label="Toggle password visibility" class="absolute right-2.5 px-2 py-1 rounded-lg text-xs font-bold text-amber-200 hover:bg-amber-300/15">
-              👁️
+            <button id="btn-toggle-password-vis" type="button" onclick="toggleAdminPasswordVisibility()" aria-label="แสดงหรือซ่อนรหัสผ่าน" class="absolute right-2.5 px-2 py-1 rounded-lg text-slate-300 hover:text-amber-200">
+              <span aria-hidden="true">👁️</span>
             </button>
           </div>
-          <p id="admin-error-text" class="hidden text-xs text-rose-300 font-semibold mt-1.5"></p>
         </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
-            ยกเลิก
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl gala-btn-gold font-extrabold text-sm">
-            ปลดล็อก
-          </button>
+        <div class="mt-5 flex justify-end gap-2">
+          <button type="button" onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl gala-btn-gold font-extrabold text-sm">เข้าสู่ระบบ</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. ตั้งค่า API_URL (Google Apps Script Web App)
-    // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbxak7SsRZxeVnXYm86Y2ny1BGb7q6QqezvLwFEug8Mu9SDVcEqvo6X2wKj78r8UWZ9z/exec';
     const ADMIN_PASS = 'Hr12345';
-    const POLL_INTERVAL_MS = 8000;
+    const STORAGE_KEY = 'dream_career_gala_state_v8';
+    const SESSION_ADMIN_KEY = 'dream_career_gala_admin_v8';
 
-    const STORAGE_KEYS = {
-      state: 'dream_career_voting_prototype_v8',
-      lang: 'dream_career_voting_lang_v8',
-      admin: 'dream_career_voting_admin_v8'
-    };
-
-    const LEARNING_DEPARTMENTS = [
-      { key: 'admin', th: 'บริหาร', en: 'Administration' },
-      { key: 'pe', th: 'สุขศึกษาและพลศึกษา', en: 'Health & Physical Education' },
-      { key: 'thai', th: 'ภาษาไทย', en: 'Thai Language' },
-      { key: 'sci', th: 'วิทยาศาสตร์และเทคโนโลยี (วิทย์)', en: 'Science & Technology (Science)' },
-      { key: 'comp', th: 'วิทยาศาสตร์และเทคโนโลยี(คอม)', en: 'Science & Technology (Computer)' },
-      { key: 'math', th: 'คณิตศาสตร์', en: 'Mathematics' },
-      { key: 'foreign', th: 'ภาษาต่างประเทศ', en: 'Foreign Languages' },
-      { key: 'arts', th: 'ศิลปศึกษา ดนตรี นาฏศิลป์', en: 'Arts / Music / Dance' },
-      { key: 'social', th: 'สังคมศึกษา ศาสนาและวัฒนธรรม', en: 'Social Studies / Religion & Culture' },
-      { key: 'career', th: 'การงานอาชีพ', en: 'Career Education' },
-      { key: 'guidance', th: 'กิจกรรมพัฒนาผู้เรียน (แนะแนว)', en: 'Guidance / Learner Activities' },
-      { key: 'perm', th: 'ลูกจ้างประจำ', en: 'Permanent Employees' },
-      { key: 'contract', th: 'เจ้าหน้าที่ อัตราจ้าง ลูกจ้างชั่วคราว และครูช่วยสอน', en: 'Contract / Temporary Workers & Teaching Assistants' },
-      { key: 'housekeeper', th: 'แม่บ้าน', en: 'Housekeepers' },
-      { key: 'foreign_teacher', th: 'Foreign Teacher', en: 'Foreign Teacher' }
+    const DEPARTMENTS = [
+      'ภาษาไทย (Thai)',
+      'คณิตศาสตร์ (Mathematics)',
+      'วิทยาศาสตร์และเทคโนโลยี (Science & Tech)',
+      'สังคมศึกษา ศาสนา และวัฒนธรรม (Social Studies)',
+      'สุขศึกษาและพลศึกษา (Health & PE)',
+      'ศิลปะ (Arts)',
+      'การงานอาชีพ (Careers)',
+      'ภาษาต่างประเทศ (Foreign Languages)',
+      'บริหาร / สำนักงาน / สนับสนุน (Admin & Support)'
     ];
 
-    let lang = localStorage.getItem(STORAGE_KEYS.lang) === 'en' ? 'en' : 'th';
-    let isAdmin = sessionStorage.getItem(STORAGE_KEYS.admin) === '1';
-    let activeTab = 'checkin';
-    let auditFilter = 'all';
-    let hostPeek = false;
-    let isSyncing = false;
+    const DEMO_USERS = [
+      { id: 'U001', name: 'เมย์ สุขใจ', nameEn: 'May Sukjai', dept: DEPARTMENTS[0], costume: 'คุณหมอ' },
+      { id: 'U002', name: 'ก้องภพ ใจดี', nameEn: 'Kongpop Jaidee', dept: DEPARTMENTS[1], costume: 'นักบินอวกาศ' },
+      { id: 'U003', name: 'อารียา แสงทอง', nameEn: 'Areeya Saengthong', dept: DEPARTMENTS[7], costume: 'Chef' }
+    ];
 
-    let state = loadLocalState();
+    const I18N = {
+      th: {
+        ribbon: 'NEW YEAR GALA · 2026',
+        title: 'Dream Career Gala · งานเลี้ยงปีใหม่',
+        subtitle: 'ระบบโหวตชุดธีม "อาชีพในฝัน" — ลงชื่อด้วยรหัสอัตโนมัติ เลือกกลุ่มสาระฯ แล้วโหวตผู้ที่ชอบ 1 คน (ห้ามโหวตตัวเอง)',
+        adminLogin: 'Admin Login',
+        adminLock: 'Admin Lock',
+        statusCheckin: 'ลงชื่อ',
+        statusVoting: 'โหวต',
+        statusResults: 'ประกาศผล',
+        open: 'OPEN',
+        closed: 'CLOSED',
+        kpiUsers: 'ลงชื่อแล้ว (Users)',
+        kpiVotes: 'โหวตทั้งหมด (Votes)',
+        kpiValid: 'ผ่านกติกา (Valid)',
+        kpiInvalid: 'ถูกตัดสิทธิ์ (Invalid)',
+        tabCheckin: '1. ลงชื่อเข้างาน',
+        tabVote: '2. โหวตชุด',
+        tabResults: '3. ประกาศผล 1–3',
+        tabAdmin: '4. ทีมงาน / ตาราง',
+        lockedTitle: 'เฉพาะผู้ดูแลระบบ (Admin Only)',
+        lockedDesc: 'หน้าประกาศผล 1–3 และทีมงาน/ตารางถูกซ่อนจากผู้เข้าร่วมงานทั่วไป กรุณาเข้าสู่ระบบ Admin เพื่อดูข้อมูล',
+        lockedLoginBtn: '🔓 เข้าสู่ระบบ Admin',
+        backCheckin: '← กลับไปหน้าลงชื่อ',
+        checkinHeading: 'ลงชื่อเข้างาน (Users)',
+        checkinSub: 'สร้างรหัสอัตโนมัติเพื่อใช้กันโหวตตัวเองและโหวตซ้ำ',
+        labelName: 'ชื่อ-สกุล (ภาษาไทย)',
+        hintName: 'หากเป็นครูต่างชาติ สามารถกรอกชื่อภาษาอังกฤษลงในช่องนี้ได้เช่นกัน',
+        labelNameEn: 'ชื่อ-สกุล ภาษาอังกฤษ (English Full Name)',
+        labelDept: 'กลุ่มสาระการเรียนรู้/กลุ่มงาน',
+        labelCostume: 'อาชีพในฝัน',
+        btnCheckin: '✨ ลงชื่อเข้างาน',
+        btnSeed: '🎲 เติมข้อมูลตัวอย่าง',
+        btnReset: '🗑️ รีเซ็ต',
+        usersHeading: 'รายชื่อผู้เข้าร่วมงาน',
+        usersSub: 'ใช้เป็นฐานรายชื่อสำหรับโหวตและกันการโหวตตัวเอง',
+        thName: 'ชื่อ-สกุล',
+        thNameEn: 'English Name',
+        thDept: 'กลุ่มสาระการเรียนรู้/กลุ่มงาน',
+        thCostume: 'อาชีพในฝัน',
+        thDelete: 'ลบ',
+        voteHeading: 'โหวตชุดยอดเยี่ยม (Votes)',
+        voteSub: 'เลือกกลุ่มสาระฯ ของผู้ที่ต้องการโหวตก่อน แล้วค่อยเลือกชื่อ-สกุล (ห้ามโหวตตัวเอง)',
+        voteClosedTitle: '⏳ รอ Admin เปิดโหวตหลังจากลงทะเบียนเสร็จ',
+        voteClosedDesc: 'การโหวตชุดจะเปิดให้ลงคะแนนภายหลังโดยผู้ดูแลระบบ (Voting_Open) เมื่อผู้เข้าร่วมงานลงทะเบียนเรียบร้อยแล้ว',
+        labelVoter: 'ผู้โหวต (Voter)',
+        labelNomineeDept: 'กลุ่มสาระฯ ของผู้ถูกโหวต',
+        labelNominee: 'คนที่คุณโหวตให้ (Nominee)',
+        labelReason: 'เหตุผลสั้น ๆ (ไม่บังคับ)',
+        btnVote: '🥂 ยืนยันการโหวต',
+        resultsHeading: 'ประกาศผลรางวัลอันดับ 1–3 (Top 3 Gala Podium)',
+        resultsSub: 'นับเฉพาะแถวที่ผ่านกติกา (ไม่โหวตตัวเอง และไม่โหวตซ้ำ)',
+        resultsLockedTitle: 'ยังไม่เปิดประกาศผลบนเวที',
+        resultsLockedDesc: 'กดเปิด Results_Open หรือเปิดโหมดแอบดูสำหรับพิธีกรเพื่อตรวจอันดับ 1–3',
+        leaderboardHeading: 'ตารางคะแนนรวม (Leaderboard)',
+        adminHeading: 'สวิตช์ควบคุมระบบ (Settings) & ส่งออกข้อมูล',
+        auditHeading: 'ตรวจสอบผลโหวต (Valid_Votes Audit)',
+        auditSub: 'แยกสถานะแถวที่ผ่านกติกา กับแถวที่ถูกตัดสิทธิ์ (โหวตตัวเอง / โหวตซ้ำ)',
+        adminUnlockedTitle: 'Admin Unlocked',
+        adminUnlockedDesc: 'เข้าสู่ระบบผู้ดูแลระบบสำเร็จแล้ว',
+        wrongPin: 'รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง',
+        settingSyncFail: 'ส่งคำสั่งแล้วแต่ค่าในชีตยังไม่เปลี่ยน — ตรวจ doPost (action: setSetting) และ Deploy เวอร์ชันใหม่ใน Apps Script',
+        peekOn: '👁️ ซ่อนโหมดพิธีกร',
+        peekOff: '👁️ พิธีกรแอบดูผล'
+      },
+      en: {
+        ribbon: 'NEW YEAR GALA · 2026',
+        title: 'Dream Career Gala · New Year Party',
+        subtitle: 'Dream Career costume voting — auto ID check-in, pick department, and cast 1 vote (no self-voting).',
+        adminLogin: 'Admin Login',
+        adminLock: 'Admin Lock',
+        statusCheckin: 'Check-in',
+        statusVoting: 'Voting',
+        statusResults: 'Results',
+        open: 'OPEN',
+        closed: 'CLOSED',
+        kpiUsers: 'Registered (Users)',
+        kpiVotes: 'Total Votes',
+        kpiValid: 'Valid Votes',
+        kpiInvalid: 'Invalid Votes',
+        tabCheckin: '1. Check-in',
+        tabVote: '2. Vote',
+        tabResults: '3. Top 3 Results',
+        tabAdmin: '4. Admin / Tables',
+        lockedTitle: 'Admin Only',
+        lockedDesc: 'Top 3 Results and Admin tables are hidden from guests. Sign in as Admin to continue.',
+        lockedLoginBtn: '🔓 Admin Login',
+        backCheckin: '← Back to Check-in',
+        checkinHeading: 'Attendee Check-in (Users)',
+        checkinSub: 'Generates an ID automatically to prevent self-votes and duplicates.',
+        labelName: 'Full Name (Thai)',
+        hintName: 'International teachers may enter their English name here as well.',
+        labelNameEn: 'English Full Name',
+        labelDept: 'Department / Group',
+        labelCostume: 'Dream Career Costume',
+        btnCheckin: '✨ Check In',
+        btnSeed: '🎲 Seed Demo Data',
+        btnReset: '🗑️ Reset',
+        usersHeading: 'Registered Attendees',
+        usersSub: 'Used for voting dropdowns and self-vote validation.',
+        thName: 'Name',
+        thNameEn: 'English Name',
+        thDept: 'Department',
+        thCostume: 'Costume',
+        thDelete: 'Delete',
+        voteHeading: 'Best Costume Vote (Votes)',
+        voteSub: 'Select the nominee department first, then pick a person (no self-voting).',
+        voteClosedTitle: '⏳ Waiting for Admin to open voting',
+        voteClosedDesc: 'Voting will open once registration is ready (Voting_Open).',
+        labelVoter: 'Voter',
+        labelNomineeDept: 'Nominee Department',
+        labelNominee: 'Nominee',
+        labelReason: 'Short Reason (Optional)',
+        btnVote: '🥂 Submit Vote',
+        resultsHeading: 'Top 3 Gala Podium',
+        resultsSub: 'Counts valid rows only (no self-votes or duplicates).',
+        resultsLockedTitle: 'Results are not open yet',
+        resultsLockedDesc: 'Enable Results_Open or toggle Host Peek to preview rankings.',
+        leaderboardHeading: 'Leaderboard',
+        adminHeading: 'System Controls (Settings) & Exports',
+        auditHeading: 'Valid_Votes Audit',
+        auditSub: 'Separates valid votes from invalid rows (self-vote / duplicate).',
+        adminUnlockedTitle: 'Admin Unlocked',
+        adminUnlockedDesc: 'Admin access granted.',
+        wrongPin: 'Invalid admin password.',
+        settingSyncFail: 'Request sent, but sheet value did not update — check Apps Script doPost (setSetting) and redeploy.',
+        peekOn: '👁️ Hide Host Peek',
+        peekOff: '👁️ Host Peek'
+      }
+    };
 
-    function defaultState() {
-      return {
-        users: [],
-        votes: [],
-        settings: {
-          CheckIn_Open: true,
-          Voting_Open: false,
-          Results_Open: false
-        }
-      };
-    }
+    let state = {
+      lang: 'th',
+      activeTab: 'checkin',
+      auditFilter: 'all',
+      hostPeek: false,
+      settings: { CheckIn_Open: true, Voting_Open: false, Results_Open: false },
+      users: [],
+      votes: []
+    };
+
+    let isAdmin = sessionStorage.getItem(SESSION_ADMIN_KEY) === '1';
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.state);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        return {
-          users: Array.isArray(parsed.users) ? parsed.users : [],
-          votes: Array.isArray(parsed.votes) ? parsed.votes : [],
-          settings: {
-            CheckIn_Open: parsed.settings?.CheckIn_Open ?? true,
-            Voting_Open: parsed.settings?.Voting_Open ?? false,
-            Results_Open: parsed.settings?.Results_Open ?? false
-          }
-        };
-      } catch {
-        return defaultState();
-      }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            settings: { ...state.settings, ...(parsed.settings || {}) },
+            users: Array.isArray(parsed.users) ? parsed.users : [],
+            votes: Array.isArray(parsed.votes) ? parsed.votes : []
+          };
+        }
+      } catch (_) {}
     }
 
     function saveLocalState() {
-      localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    function hasBackend() {
-      return typeof API_URL === 'string' && API_URL.trim().startsWith('https://');
-    }
-
-    // =========================================================================
-    // 2. ชั้นเชื่อมต่อ Google Apps Script Web App
-    // =========================================================================
-    async function apiGetState() {
-      if (!hasBackend()) return null;
-      const url = `${API_URL}?action=state&t=${Date.now()}`;
-      const res = await fetch(url, { method: 'GET' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }
-
-    async function apiPost(action, payload = {}) {
-      if (!hasBackend()) return null;
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, adminPass: isAdmin ? ADMIN_PASS : undefined, ...payload })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    }
-
-    async function syncFromServer(silent = false) {
-      if (!hasBackend() || isSyncing) return;
-      isSyncing = true;
-      try {
-        const data = await apiGetState();
-        if (data && data.ok) {
-          state = {
-            users: Array.isArray(data.users) ? data.users : [],
-            votes: Array.isArray(data.votes) ? data.votes : [],
-            settings: {
-              CheckIn_Open: Boolean(data.settings?.CheckIn_Open ?? true),
-              Voting_Open: Boolean(data.settings?.Voting_Open ?? false),
-              Results_Open: Boolean(data.settings?.Results_Open ?? false)
-            }
-          };
-          saveLocalState();
-          render();
-        }
-      } catch (err) {
-        if (!silent) {
-          showMessage('warn', 'Sync Warning', `เชื่อมต่อชีตกลางไม่ได้ชั่วคราว ใช้ข้อมูลแคชแทน (${err.message})`);
-        }
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    // =========================================================================
-    // 3. ภาษา / แจ้งเตือน / Admin Auth
-    // =========================================================================
-    function setLanguage(nextLang) {
-      lang = nextLang === 'en' ? 'en' : 'th';
-      localStorage.setItem(STORAGE_KEYS.lang, lang);
-      populateDepartments();
-      render();
-    }
-
-    function deptLabel(key) {
-      const found = LEARNING_DEPARTMENTS.find(d => d.key === key || d.th === key);
-      if (!found) return key || '-';
-      return lang === 'en' ? found.en : `${found.th} / ${found.en}`;
-    }
-
-    function showMessage(type, title, text) {
+    function showMessage(title, text, tone = 'info') {
       const banner = document.getElementById('message-banner');
       const icon = document.getElementById('message-icon');
       const titleEl = document.getElementById('message-title');
       const textEl = document.getElementById('message-text');
       if (!banner) return;
-      icon.textContent = type === 'error' ? '🚫' : type === 'warn' ? '⚠️' : '✨';
+      const tones = {
+        info: ['✨', 'border-amber-300/40'],
+        success: ['✅', 'border-emerald-400/50'],
+        warn: ['⚠️', 'border-amber-400/60'],
+        error: ['⛔', 'border-rose-400/60']
+      };
+      const [emoji, borderCls] = tones[tone] || tones.info;
+      banner.className = `mb-6 rounded-2xl border p-4 flex items-start justify-between gap-4 gala-card ${borderCls}`;
+      icon.textContent = emoji;
       titleEl.textContent = title;
       textEl.textContent = text;
       banner.classList.remove('hidden');
@@ -747,29 +792,32 @@
       document.getElementById('message-banner')?.classList.add('hidden');
     }
 
+    function setLanguage(lang) {
+      state.lang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = state.lang;
+      saveLocalState();
+      renderAll();
+    }
+
     function handleAdminAuthClick() {
       if (isAdmin) {
         isAdmin = false;
-        hostPeek = false;
-        sessionStorage.removeItem(STORAGE_KEYS.admin);
-        if (activeTab === 'results' || activeTab === 'admin') activeTab = 'checkin';
-        render();
-        showMessage('info', 'Admin Locked', 'ออกจากระบบผู้ดูแลระบบแล้ว');
-      } else {
-        openAdminModal();
+        sessionStorage.removeItem(SESSION_ADMIN_KEY);
+        if (state.activeTab === 'results' || state.activeTab === 'admin') state.activeTab = 'checkin';
+        renderAll();
+        return;
       }
+      openAdminModal();
     }
 
     function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
       const input = document.getElementById('admin-pin-input');
-      const errEl = document.getElementById('admin-error-text');
-      if (input) {
-        input.value = '';
-        input.type = 'password';
-      }
-      errEl?.classList.add('hidden');
-      document.getElementById('admin-modal')?.classList.remove('hidden');
-      setTimeout(() => input?.focus(), 50);
+      if (!modal || !input) return;
+      input.type = 'password';
+      input.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
     }
 
     function closeAdminModal() {
@@ -778,325 +826,485 @@
 
     function toggleAdminPasswordVisibility() {
       const input = document.getElementById('admin-pin-input');
-      if (!input) return;
-      input.type = input.type === 'password' ? 'text' : 'password';
+      if (input) input.type = input.type === 'password' ? 'text' : 'password';
     }
 
     function handleAdminLoginSubmit(event) {
       event.preventDefault();
-      const input = document.getElementById('admin-pin-input');
-      const errEl = document.getElementById('admin-error-text');
-      if (input && input.value === ADMIN_PASS) {
-        isAdmin = true;
-        sessionStorage.setItem(STORAGE_KEYS.admin, '1');
-        closeAdminModal();
-        syncFromServer(true);
-        render();
-        showMessage('ok', 'Admin Unlocked', 'เข้าสู่ระบบผู้ดูแลระบบสำเร็จ');
-      } else if (errEl) {
-        errEl.textContent = lang === 'en' ? 'Invalid password.' : 'รหัสผ่านไม่ถูกต้อง';
-        errEl.classList.remove('hidden');
+      const t = I18N[state.lang];
+      const pin = document.getElementById('admin-pin-input')?.value || '';
+      if (pin !== ADMIN_PASS) {
+        showMessage('Admin', t.wrongPin, 'error');
+        return;
       }
+      isAdmin = true;
+      sessionStorage.setItem(SESSION_ADMIN_KEY, '1');
+      closeAdminModal();
+      renderAll();
+      showMessage(t.adminUnlockedTitle, t.adminUnlockedDesc, 'success');
     }
 
-    function switchTab(tabName) {
-      const adminOnly = tabName === 'results' || tabName === 'admin';
-      activeTab = tabName;
-      const lockedPanel = document.getElementById('admin-locked-panel');
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-
-      if (adminOnly && !isAdmin) {
-        lockedPanel?.classList.remove('hidden');
-      } else {
-        lockedPanel?.classList.add('hidden');
-        document.getElementById(`panel-${tabName}`)?.classList.remove('hidden');
-      }
-      updateTabButtons();
-    }
-
-    function updateTabButtons() {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const t = btn.dataset.tab;
-        const isAdminTab = t === 'results' || t === 'admin';
-        btn.classList.toggle('hidden', isAdminTab && !isAdmin);
-        const active = t === activeTab;
-        btn.className = `tab-btn ${isAdminTab && !isAdmin ? 'hidden ' : ''}p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 ${
-          active ? 'gala-btn-gold' : 'bg-slate-950/60 text-slate-300 hover:text-amber-200 border border-amber-300/15'
-        }`;
+    async function postToApi(payload) {
+      return fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
       });
     }
 
-    // =========================================================================
-    // 4. ลงชื่อเข้างาน & โหวต
-    // =========================================================================
-    function populateDepartments() {
-      const userDept = document.getElementById('user-department');
-      const nomDept = document.getElementById('nominee-dept-select');
-      const opts = LEARNING_DEPARTMENTS.map(d => `<option value="${d.key}">${deptLabel(d.key)}</option>`).join('');
-      if (userDept) userDept.innerHTML = opts;
-      if (nomDept) {
-        const allLabel = lang === 'en' ? 'All Departments' : 'ทุกกลุ่มสาระฯ / กลุ่มงาน';
-        nomDept.innerHTML = `<option value="__ALL__">${allLabel}</option>${opts}`;
+    async function syncFromServer(silent = true) {
+      try {
+        const res = await fetch(`${API_URL}?action=bootstrap&_=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || data.ok === false) return null;
+
+        if (Array.isArray(data.users)) {
+          state.users = data.users.map((u, idx) => ({
+            id: String(u.User_ID || u.id || `U${String(idx + 1).padStart(3, '0')}`),
+            name: String(u.Name_TH || u.name || ''),
+            nameEn: String(u.Name_EN || u.nameEn || ''),
+            dept: String(u.Department || u.dept || DEPARTMENTS[0]),
+            costume: String(u.Costume || u.costume || '')
+          }));
+        }
+        if (Array.isArray(data.votes)) {
+          state.votes = data.votes.map((v, idx) => ({
+            id: String(v.Vote_ID || v.id || `V${String(idx + 1).padStart(3, '0')}`),
+            time: String(v.Timestamp || v.time || ''),
+            voterId: String(v.Voter_ID || v.voterId || ''),
+            nomineeId: String(v.Nominee_ID || v.nomineeId || ''),
+            reason: String(v.Reason || v.reason || '')
+          }));
+        }
+        if (data.settings && typeof data.settings === 'object') {
+          const toBool = (val, fallback) => {
+            if (typeof val === 'boolean') return val;
+            if (typeof val === 'string') return ['true', 'open', '1', 'yes'].includes(val.trim().toLowerCase());
+            return fallback;
+          };
+          state.settings = {
+            CheckIn_Open: toBool(data.settings.CheckIn_Open, state.settings.CheckIn_Open),
+            Voting_Open: toBool(data.settings.Voting_Open, state.settings.Voting_Open),
+            Results_Open: toBool(data.settings.Results_Open, state.settings.Results_Open)
+          };
+        }
+        saveLocalState();
+        renderAll();
+        return state.settings;
+      } catch (err) {
+        if (!silent) showMessage('Sync Warning', String(err?.message || err), 'warn');
+        return null;
       }
     }
 
-    function nextUserId() {
-      const nums = state.users
-        .map(u => parseInt(String(u.User_ID || '').replace(/\D/g, ''), 10))
-        .filter(n => !Number.isNaN(n));
-      const next = (nums.length ? Math.max(...nums) : 0) + 1;
-      return `U${String(next).padStart(3, '0')}`;
+    async function toggleSetting(key) {
+      const t = I18N[state.lang];
+      if (!isAdmin) {
+        openAdminModal();
+        return;
+      }
+      const nextVal = !Boolean(state.settings[key]);
+      state.settings[key] = nextVal;
+      saveLocalState();
+      renderAll();
+
+      try {
+        await postToApi({ action: 'setSetting', key, value: nextVal, adminPass: ADMIN_PASS });
+        await new Promise((r) => setTimeout(r, 900));
+        const serverSettings = await syncFromServer(true);
+        if (serverSettings && Boolean(serverSettings[key]) !== nextVal) {
+          showMessage(key, t.settingSyncFail, 'warn');
+        }
+      } catch (err) {
+        showMessage(key, String(err?.message || err), 'error');
+      }
+    }
+
+    function toggleHostPeek() {
+      if (!isAdmin) return openAdminModal();
+      state.hostPeek = !state.hostPeek;
+      renderResults();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderAll();
+    }
+
+    function setAuditFilter(filter) {
+      state.auditFilter = filter;
+      renderAudit();
+    }
+
+    function populateDepartments() {
+      const deptSelect = document.getElementById('user-department');
+      const nomDeptSelect = document.getElementById('nominee-dept-select');
+      if (deptSelect && !deptSelect.options.length) {
+        DEPARTMENTS.forEach((d) => deptSelect.add(new Option(d, d)));
+      }
+      if (nomDeptSelect && !nomDeptSelect.options.length) {
+        nomDeptSelect.add(new Option(state.lang === 'en' ? 'All Departments' : 'ทุกกลุ่มสาระฯ', '__ALL__'));
+        DEPARTMENTS.forEach((d) => nomDeptSelect.add(new Option(d, d)));
+      }
+    }
+
+    function computeVotesAudit() {
+      const seenVoters = new Set();
+      const userMap = new Map(state.users.map((u) => [u.id, u]));
+      return state.votes.map((v) => {
+        const isSelf = v.voterId && v.voterId === v.nomineeId;
+        const isDup = v.voterId && seenVoters.has(v.voterId);
+        let status = 'valid';
+        let reasonText = v.reason || (state.lang === 'en' ? 'Valid' : 'ผ่านกติกา');
+        if (isSelf) {
+          status = 'self';
+          reasonText = state.lang === 'en' ? 'Self-vote blocked' : 'ห้ามโหวตตัวเอง';
+        } else if (isDup) {
+          status = 'duplicate';
+          reasonText = state.lang === 'en' ? 'Duplicate vote' : 'โหวตซ้ำ';
+        } else if (v.voterId) {
+          seenVoters.add(v.voterId);
+        }
+        return {
+          ...v,
+          status,
+          reasonText,
+          voter: userMap.get(v.voterId),
+          nominee: userMap.get(v.nomineeId)
+        };
+      });
     }
 
     async function handleCheckIn(event) {
       event.preventDefault();
-      if (!state.settings.CheckIn_Open) {
-        showMessage('warn', 'Check-in Closed', 'ปิดรับลงทะเบียนชั่วคราวแล้ว');
+      if (!state.settings.CheckIn_Open && !isAdmin) {
+        showMessage('Check-in', state.lang === 'en' ? 'Check-in is closed.' : 'ปิดลงชื่อชั่วคราว', 'warn');
         return;
       }
+      const name = document.getElementById('user-name').value.trim();
+      const nameEn = document.getElementById('user-name-en').value.trim();
+      const dept = document.getElementById('user-department').value;
+      const costume = document.getElementById('user-costume').value.trim();
+      if (!name || !nameEn || !costume) return;
 
-      const newUser = {
-        User_ID: nextUserId(),
-        Name: document.getElementById('user-name').value.trim(),
-        Name_EN: document.getElementById('user-name-en').value.trim(),
-        Department: document.getElementById('user-department').value,
-        Costume_Title: document.getElementById('user-costume').value.trim(),
-        Timestamp: new Date().toISOString()
-      };
-
-      if (hasBackend()) {
-        try {
-          const res = await apiPost('checkIn', { user: newUser });
-          if (res && res.ok === false) {
-            showMessage('error', 'Check-in Failed', res.error || 'ไม่สามารถลงชื่อได้');
-            return;
-          }
-          await syncFromServer(true);
-          event.target.reset();
-          showMessage('ok', 'Checked In', `บันทึกลงชีตกลางแล้ว (${newUser.User_ID})`);
-          return;
-        } catch (err) {
-          showMessage('warn', 'Offline Fallback', `บันทึกชั่วคราวในเครื่องก่อน (${err.message})`);
-        }
-      }
-
+      const nextNum = state.users.length + 1;
+      const id = `U${String(nextNum).padStart(3, '0')}`;
+      const newUser = { id, name, nameEn, dept, costume };
       state.users.push(newUser);
       saveLocalState();
-      event.target.reset();
-      render();
-      showMessage('ok', 'Checked In', `ลงชื่อสำเร็จ (${newUser.User_ID})`);
+      document.getElementById('checkin-form').reset();
+      renderAll();
+
+      try {
+        await postToApi({ action: 'checkin', user: newUser });
+        setTimeout(() => syncFromServer(true), 1000);
+      } catch (_) {}
     }
 
-    async function deleteUser(userId) {
-      if (!isAdmin) return;
-      if (hasBackend()) {
-        try {
-          await apiPost('deleteUser', { userId });
-          await syncFromServer(true);
-          return;
-        } catch { /* fallback */ }
-      }
-      state.users = state.users.filter(u => u.User_ID !== userId);
+    function deleteUser(id) {
+      if (!isAdmin) return openAdminModal();
+      state.users = state.users.filter((u) => u.id !== id);
       saveLocalState();
-      render();
+      renderAll();
     }
 
-    function evaluateVotes() {
-      const seenVoters = new Set();
-      return state.votes.map(v => {
-        const isSelf = v.Voter_ID && v.Nominee_ID && v.Voter_ID === v.Nominee_ID;
-        const isDup = seenVoters.has(v.Voter_ID);
-        let status = 'valid';
-        let reason = lang === 'en' ? 'Valid vote' : 'ผ่านกติกา';
-        if (isSelf) {
-          status = 'self';
-          reason = lang === 'en' ? 'Self-vote blocked' : 'ห้ามโหวตตัวเอง';
-        } else if (isDup) {
-          status = 'duplicate';
-          reason = lang === 'en' ? 'Duplicate vote' : 'โหวตซ้ำ (เกิน 1 สิทธิ์)';
-        } else {
-          seenVoters.add(v.Voter_ID);
-        }
-        return { ...v, status, reason };
-      });
+    function seedDemoData() {
+      const existingIds = new Set(state.users.map((u) => u.id));
+      DEMO_USERS.forEach((u) => { if (!existingIds.has(u.id)) state.users.push({ ...u }); });
+      saveLocalState();
+      renderAll();
+    }
+
+    function openResetModal() { document.getElementById('reset-modal')?.classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal')?.classList.add('hidden'); }
+    function confirmResetDemo() {
+      state.users = [];
+      state.votes = [];
+      saveLocalState();
+      closeResetModal();
+      renderAll();
     }
 
     function onVoterChange() {
-      populateNominees();
+      const voterId = document.getElementById('voter-select')?.value || '';
+      const hint = document.getElementById('voter-status-hint');
+      const alreadyVoted = state.votes.some((v) => v.voterId === voterId);
+      if (!hint) return;
+      if (!voterId) hint.textContent = '';
+      else if (alreadyVoted) hint.textContent = state.lang === 'en' ? 'This user has already voted.' : 'ผู้ใช้นี้โหวตไปแล้ว';
+      else hint.textContent = state.lang === 'en' ? 'Eligible to vote.' : 'พร้อมโหวต 1 สิทธิ์';
     }
 
     function onNomineeDepartmentChange() {
-      populateNominees();
-    }
-
-    function populateNominees() {
-      const voterId = document.getElementById('voter-select')?.value || '';
-      const deptFilter = document.getElementById('nominee-dept-select')?.value || '__ALL__';
-      const nomSelect = document.getElementById('nominee-select');
-      if (!nomSelect) return;
-
-      const list = state.users.filter(u => {
-        if (u.User_ID === voterId) return false;
-        if (deptFilter !== '__ALL__' && u.Department !== deptFilter) return false;
-        return true;
-      });
-
-      nomSelect.innerHTML = list.length
-        ? list.map(u => `<option value="${u.User_ID}">${u.Name} (${u.Name_EN}) — ${u.Costume_Title}</option>`).join('')
-        : `<option value="">${lang === 'en' ? 'No eligible nominees' : 'ไม่มีผู้ถูกโหวตในกลุ่มนี้'}</option>`;
+      const dept = document.getElementById('nominee-dept-select')?.value || '__ALL__';
+      const sel = document.getElementById('nominee-select');
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '';
+      const list = dept === '__ALL__' ? state.users : state.users.filter((u) => u.dept === dept);
+      list.forEach((u) => sel.add(new Option(`${u.id} · ${u.name} (${u.costume})`, u.id)));
+      if (current && [...sel.options].some((o) => o.value === current)) sel.value = current;
     }
 
     async function handleVoteSubmit(event) {
       event.preventDefault();
-      if (!state.settings.Voting_Open) {
-        showMessage('warn', 'Voting Closed', 'Admin ยังไม่เปิดโหวต');
+      if (!state.settings.Voting_Open && !isAdmin) {
+        showMessage('Voting', I18N[state.lang].voteClosedTitle, 'warn');
         return;
       }
-
       const voterId = document.getElementById('voter-select').value;
       const nomineeId = document.getElementById('nominee-select').value;
       const reason = document.getElementById('vote-reason').value.trim();
-
       if (!voterId || !nomineeId) return;
-      if (voterId === nomineeId) {
-        showMessage('error', 'Self-Vote Blocked', 'ไม่สามารถโหวตให้ตัวเองได้');
-        return;
-      }
-      if (state.votes.some(v => v.Voter_ID === voterId)) {
-        showMessage('error', 'Duplicate Vote', 'ผู้โหวตนี้ใช้สิทธิ์ครบ 1 โหวตแล้ว');
-        return;
-      }
 
-      const voteRow = {
-        Vote_ID: `V-${Date.now().toString(36).toUpperCase()}`,
-        Timestamp: new Date().toISOString(),
-        Voter_ID: voterId,
-        Nominee_ID: nomineeId,
-        Reason: reason
+      const vote = {
+        id: `V${String(state.votes.length + 1).padStart(3, '0')}`,
+        time: new Date().toLocaleTimeString('th-TH'),
+        voterId,
+        nomineeId,
+        reason
       };
-
-      if (hasBackend()) {
-        try {
-          const res = await apiPost('vote', { vote: voteRow });
-          if (res && res.ok === false) {
-            showMessage('error', 'Vote Rejected', res.error || 'โหวตไม่ผ่านกติกา');
-            await syncFromServer(true);
-            return;
-          }
-          await syncFromServer(true);
-          document.getElementById('vote-reason').value = '';
-          showMessage('ok', 'Vote Recorded', 'บันทึกคะแนนลงชีตกลางเรียบร้อยแล้ว');
-          return;
-        } catch (err) {
-          showMessage('warn', 'Offline Fallback', `บันทึกชั่วคราวในเครื่อง (${err.message})`);
-        }
-      }
-
-      state.votes.push(voteRow);
+      state.votes.push(vote);
       saveLocalState();
       document.getElementById('vote-reason').value = '';
-      render();
-      showMessage('ok', 'Vote Recorded', 'บันทึกคะแนนเรียบร้อยแล้ว');
+      renderAll();
+
+      try {
+        await postToApi({ action: 'vote', vote });
+        setTimeout(() => syncFromServer(true), 1000);
+      } catch (_) {}
     }
 
     function simulateSelfVote() {
-      const voterId = document.getElementById('voter-select')?.value;
-      if (!voterId) return;
-      state.votes.push({
-        Vote_ID: `SIM-${Date.now().toString(36).toUpperCase()}`,
-        Timestamp: new Date().toISOString(),
-        Voter_ID: voterId,
-        Nominee_ID: voterId,
-        Reason: 'SIM_SELF'
-      });
+      const u = state.users[0];
+      if (!u) return;
+      state.votes.push({ id: `V${state.votes.length + 1}`, time: new Date().toLocaleTimeString('th-TH'), voterId: u.id, nomineeId: u.id, reason: 'Demo self' });
       saveLocalState();
-      render();
-      showMessage('error', 'Simulated Self-Vote', 'ระบบบันทึกและตัดสิทธิ์แถวโหวตตัวเองใน Audit แล้ว');
+      renderAll();
     }
 
     function simulateDuplicateVote() {
-      const voterId = document.getElementById('voter-select')?.value;
-      const nominee = state.users.find(u => u.User_ID !== voterId);
-      if (!voterId || !nominee) return;
-      state.votes.push({
-        Vote_ID: `SIM-${Date.now().toString(36).toUpperCase()}`,
-        Timestamp: new Date().toISOString(),
-        Voter_ID: voterId,
-        Nominee_ID: nominee.User_ID,
-        Reason: 'SIM_DUP'
+      if (state.users.length < 2) return;
+      state.votes.push({ id: `V${state.votes.length + 1}`, time: new Date().toLocaleTimeString('th-TH'), voterId: state.users[0].id, nomineeId: state.users[1].id, reason: 'Demo dup' });
+      saveLocalState();
+      renderAll();
+    }
+
+    function renderBadgesAndButtons() {
+      const t = I18N[state.lang];
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+      setText('gala-ribbon-badge', t.ribbon);
+      setText('app-title', t.title);
+      setText('app-subtitle', t.subtitle);
+      setText('admin-auth-icon', isAdmin ? '🔓' : '🔐');
+      setText('admin-auth-label', isAdmin ? t.adminLock : t.adminLogin);
+      setText('lang-btn-th', 'TH');
+      setText('lang-btn-en', 'EN');
+      document.getElementById('lang-btn-th')?.classList.toggle('gala-btn-gold', state.lang === 'th');
+      document.getElementById('lang-btn-en')?.classList.toggle('gala-btn-gold', state.lang === 'en');
+
+      const paintBadge = (id, label, open) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const status = open ? t.open : t.closed;
+        el.className = `px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2 ${open ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-slate-900/70 border-slate-600/50 text-slate-300'}`;
+        el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${open ? 'bg-emerald-400' : 'bg-slate-400'}"></span><span>${label}: ${status}</span>`;
+      };
+      paintBadge('badge-checkin', t.statusCheckin, state.settings.CheckIn_Open);
+      paintBadge('badge-voting', t.statusVoting, state.settings.Voting_Open);
+      paintBadge('badge-results', t.statusResults, state.settings.Results_Open);
+
+      setText('kpi-users-label', t.kpiUsers);
+      setText('kpi-votes-label', t.kpiVotes);
+      setText('kpi-valid-label', t.kpiValid);
+      setText('kpi-invalid-label', t.kpiInvalid);
+      setText('tab-label-checkin', t.tabCheckin);
+      setText('tab-label-vote', t.tabVote);
+      setText('tab-label-results', t.tabResults);
+      setText('tab-label-admin', t.tabAdmin);
+
+      document.querySelectorAll('[data-tab="results"], [data-tab="admin"]').forEach((btn) => {
+        btn.classList.toggle('hidden', !isAdmin);
       });
-      saveLocalState();
-      render();
-      showMessage('warn', 'Simulated Duplicate', 'ระบบบันทึกและตัดสิทธิ์แถวโหวตซ้ำใน Audit แล้ว');
-    }
+      document.getElementById('main-nav')?.classList.toggle('grid-cols-4', isAdmin);
+      document.getElementById('main-nav')?.classList.toggle('grid-cols-2', !isAdmin);
 
-    // =========================================================================
-    // 5. Settings / Reset / Export / Render
-    // =========================================================================
-    async function toggleSetting(key) {
-      if (!isAdmin) return openAdminModal();
-      const nextVal = !Boolean(state.settings[key]);
-      if (hasBackend()) {
-        try {
-          await apiPost('setSetting', { key, value: nextVal });
-          await syncFromServer(true);
-          return;
-        } catch { /* fallback */ }
-      }
-      state.settings[key] = nextVal;
-      saveLocalState();
-      render();
-    }
-
-    function openResetModal() {
-      if (!isAdmin) return openAdminModal();
-      document.getElementById('reset-modal')?.classList.remove('hidden');
-    }
-
-    function closeResetModal() {
-      document.getElementById('reset-modal')?.classList.add('hidden');
-    }
-
-    async function confirmResetDemo() {
-      closeResetModal();
-      if (hasBackend()) {
-        try {
-          await apiPost('resetAll', {});
-          await syncFromServer(true);
-          showMessage('ok', 'Reset Complete', 'ล้างข้อมูลในชีตกลางแล้ว');
-          return;
-        } catch { /* fallback */ }
-      }
-      state = defaultState();
-      saveLocalState();
-      render();
-      showMessage('ok', 'Reset Complete', 'ล้างข้อมูลในเครื่องแล้ว');
-    }
-
-    function seedDemoData() {
-      const samples = [
-        ['U001', 'เมย์ สุขใจ', 'May Sukjai', 'sci', 'นักวิทยาศาสตร์'],
-        ['U002', 'ก้องภพ ใจดี', 'Kongphop Jaidee', 'comp', 'วิศวกร AI'],
-        ['U003', 'Sarah Jenkins', 'Sarah Jenkins', 'foreign_teacher', 'Chef'],
-        ['U004', 'พิมพ์ชนก รักเรียน', 'Phimchanok Rakrian', 'arts', 'วาทยกร']
-      ];
-      samples.forEach(([User_ID, Name, Name_EN, Department, Costume_Title]) => {
-        if (!state.users.some(u => u.User_ID === User_ID)) {
-          state.users.push({ User_ID, Name, Name_EN, Department, Costume_Title, Timestamp: new Date().toISOString() });
-        }
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('gala-btn-gold', active);
+        btn.classList.toggle('bg-slate-900/60', !active);
+        btn.classList.toggle('text-slate-200', !active);
       });
-      saveLocalState();
-      render();
+
+      const isAdminTab = state.activeTab === 'results' || state.activeTab === 'admin';
+      const lockedPanel = document.getElementById('admin-locked-panel');
+      lockedPanel?.classList.toggle('hidden', !(isAdminTab && !isAdmin));
+      document.getElementById('panel-checkin')?.classList.toggle('hidden', state.activeTab !== 'checkin');
+      document.getElementById('panel-vote')?.classList.toggle('hidden', state.activeTab !== 'vote');
+      document.getElementById('panel-results')?.classList.toggle('hidden', !(state.activeTab === 'results' && isAdmin));
+      document.getElementById('panel-admin')?.classList.toggle('hidden', !(state.activeTab === 'admin' && isAdmin));
+
+      setText('admin-locked-title', t.lockedTitle);
+      setText('admin-locked-desc', t.lockedDesc);
+      setText('btn-locked-login', t.lockedLoginBtn);
+      setText('btn-back-checkin', t.backCheckin);
+      setText('checkin-heading', t.checkinHeading);
+      setText('checkin-sub', t.checkinSub);
+      setText('label-user-name', t.labelName);
+      setText('hint-user-name', t.hintName);
+      setText('label-user-name-en', t.labelNameEn);
+      setText('label-user-department', t.labelDept);
+      setText('label-user-costume', t.labelCostume);
+      setText('btn-checkin-submit', t.btnCheckin);
+      setText('btn-seed-demo', t.btnSeed);
+      setText('btn-open-reset', t.btnReset);
+      setText('users-list-heading', t.usersHeading);
+      setText('users-list-sub', t.usersSub);
+      setText('th-users-name', t.thName);
+      setText('th-users-name-en', t.thNameEn);
+      setText('th-users-dept', t.thDept);
+      setText('th-users-costume', t.thCostume);
+      setText('th-users-delete', t.thDelete);
+      setText('vote-heading', t.voteHeading);
+      setText('vote-sub', t.voteSub);
+      setText('vote-closed-title', t.voteClosedTitle);
+      setText('vote-closed-desc', t.voteClosedDesc);
+      setText('label-voter', t.labelVoter);
+      setText('label-nominee-dept', t.labelNomineeDept);
+      setText('label-nominee', t.labelNominee);
+      setText('label-reason', t.labelReason);
+      setText('btn-vote-submit', t.btnVote);
+      setText('results-heading', t.resultsHeading);
+      setText('results-sub', t.resultsSub);
+      setText('results-locked-title', t.resultsLockedTitle);
+      setText('results-locked-desc', t.resultsLockedDesc);
+      setText('leaderboard-heading', t.leaderboardHeading);
+      setText('admin-heading', t.adminHeading);
+      setText('audit-heading', t.auditHeading);
+      setText('audit-sub', t.auditSub);
+
+      document.getElementById('vote-closed-banner')?.classList.toggle('hidden', state.settings.Voting_Open);
+
+      const paintToggle = (id, key, label) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const open = Boolean(state.settings[key]);
+        btn.className = `p-4 rounded-2xl border text-left transition ${open ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-100' : 'bg-slate-900/75 border-amber-300/25 text-slate-200'}`;
+        btn.innerHTML = `<div class="text-xs font-bold opacity-80">${key}</div><div class="text-base font-extrabold mt-1">${label}: ${open ? t.open : t.closed}</div>`;
+      };
+      paintToggle('toggle-checkin', 'CheckIn_Open', t.statusCheckin);
+      paintToggle('toggle-voting', 'Voting_Open', t.statusVoting);
+      paintToggle('toggle-results', 'Results_Open', t.statusResults);
+      paintToggle('btn-toggle-results', 'Results_Open', t.statusResults);
+      setText('btn-toggle-peek', state.hostPeek ? t.peekOn : t.peekOff);
     }
 
-    function setAuditFilter(f) {
-      auditFilter = f;
-      renderAudit();
+    function renderUsersAndSelects() {
+      const tbody = document.getElementById('users-tbody');
+      const pill = document.getElementById('users-count-pill');
+      if (pill) pill.textContent = `${state.users.length} ${state.lang === 'en' ? 'people' : 'คน'}`;
+      if (tbody) {
+        tbody.innerHTML = state.users.map((u) => `
+          <tr>
+            <td class="py-2.5 px-3.5 font-mono text-amber-200">${u.id}</td>
+            <td class="py-2.5 px-3.5 font-semibold">${u.name}</td>
+            <td class="py-2.5 px-3.5 text-slate-300">${u.nameEn}</td>
+            <td class="py-2.5 px-3.5 text-slate-300">${u.dept}</td>
+            <td class="py-2.5 px-3.5 text-amber-100">${u.costume}</td>
+            <td class="py-2.5 px-3.5 text-center"><button type="button" onclick="deleteUser('${u.id}')" class="text-rose-300 hover:text-rose-200 font-bold">✕</button></td>
+          </tr>
+        `).join('');
+      }
+
+      const voterSel = document.getElementById('voter-select');
+      if (voterSel) {
+        const cur = voterSel.value;
+        voterSel.innerHTML = '';
+        state.users.forEach((u) => voterSel.add(new Option(`${u.id} · ${u.name} (${u.dept})`, u.id)));
+        if (cur && [...voterSel.options].some((o) => o.value === cur)) voterSel.value = cur;
+      }
+      onNomineeDepartmentChange();
+      onVoterChange();
     }
 
-    function toggleHostPeek() {
-      hostPeek = !hostPeek;
-      renderResults();
+    function renderResults() {
+      const audit = computeVotesAudit();
+      const valid = audit.filter((a) => a.status === 'valid');
+      const counts = new Map(state.users.map((u) => [u.id, 0]));
+      valid.forEach((v) => counts.set(v.nomineeId, (counts.get(v.nomineeId) || 0) + 1));
+
+      const ranked = [...state.users]
+        .map((u) => ({ ...u, score: counts.get(u.id) || 0 }))
+        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+
+      const unlocked = Boolean(state.settings.Results_Open || state.hostPeek);
+      document.getElementById('results-locked-card')?.classList.toggle('hidden', unlocked);
+      document.getElementById('results-content')?.classList.toggle('hidden', !unlocked);
+
+      const podium = document.getElementById('podium-grid');
+      if (podium) {
+        const order = [1, 0, 2];
+        const cls = ['podium-silver', 'podium-gold', 'podium-bronze'];
+        const medals = ['🥈 #2', '🥇 #1', '🥉 #3'];
+        podium.innerHTML = order.map((idx, i) => {
+          const item = ranked[idx];
+          if (!item) return '';
+          return `<div class="${cls[i]} rounded-3xl p-5 text-center"><div class="text-sm font-extrabold text-amber-200">${medals[i]}</div><div class="text-xl font-extrabold mt-1">${item.name}</div><div class="text-xs text-slate-300">${item.costume}</div><div class="text-3xl font-extrabold text-amber-200 mt-3 tabular-nums">${item.score}</div></div>`;
+        }).join('');
+      }
+
+      const lb = document.getElementById('leaderboard-tbody');
+      if (lb) {
+        lb.innerHTML = ranked.map((r, i) => `
+          <tr>
+            <td class="py-2.5 px-4 font-bold text-amber-200">${i + 1}</td>
+            <td class="py-2.5 px-4 font-mono">${r.id}</td>
+            <td class="py-2.5 px-4">${r.name}</td>
+            <td class="py-2.5 px-4">${r.nameEn}</td>
+            <td class="py-2.5 px-4">${r.dept}</td>
+            <td class="py-2.5 px-4">${r.costume}</td>
+            <td class="py-2.5 px-4 text-right font-extrabold text-amber-200">${r.score}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderAudit() {
+      const audit = computeVotesAudit();
+      const filtered = state.auditFilter === 'all' ? audit : audit.filter((a) => a.status === state.auditFilter);
+      const tbody = document.getElementById('audit-tbody');
+      if (tbody) {
+        tbody.innerHTML = filtered.map((a) => `
+          <tr>
+            <td class="py-2.5 px-3.5 font-mono">${a.id}</td>
+            <td class="py-2.5 px-3.5 text-slate-400">${a.time || '-'}</td>
+            <td class="py-2.5 px-3.5">${a.voter ? `${a.voter.id} · ${a.voter.name}` : a.voterId}</td>
+            <td class="py-2.5 px-3.5">${a.nominee ? `${a.nominee.id} · ${a.nominee.name}` : a.nomineeId}</td>
+            <td class="py-2.5 px-3.5 font-bold ${a.status === 'valid' ? 'text-emerald-300' : 'text-rose-300'}">${a.status.toUpperCase()}</td>
+            <td class="py-2.5 px-3.5 text-slate-300">${a.reasonText}</td>
+          </tr>
+        `).join('');
+      }
+      document.querySelectorAll('.audit-filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === state.auditFilter;
+        btn.classList.toggle('gala-btn-gold', active);
+        btn.classList.toggle('bg-slate-900/70', !active);
+        btn.classList.toggle('text-slate-200', !active);
+      });
+    }
+
+    function renderKpis() {
+      const audit = computeVotesAudit();
+      const valid = audit.filter((a) => a.status === 'valid').length;
+      const invalid = audit.length - valid;
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      set('stat-users', state.users.length);
+      set('stat-votes', audit.length);
+      set('stat-valid', valid);
+      set('stat-invalid', invalid);
     }
 
     function downloadFile(filename, content, mime) {
@@ -1109,246 +1317,31 @@
       URL.revokeObjectURL(url);
     }
 
-    function csvEscape(v) {
-      return `"${String(v ?? '').replace(/"/g, '""')}"`;
-    }
-
-    function exportCSV(kind) {
-      if (!isAdmin) return openAdminModal();
-      const audited = evaluateVotes();
-      const scores = new Map();
-      audited.filter(v => v.status === 'valid').forEach(v => {
-        scores.set(v.Nominee_ID, (scores.get(v.Nominee_ID) || 0) + 1);
-      });
-
-      if (kind === 'users') {
-        const rows = [['User_ID', 'Name', 'Name_EN', 'Department', 'Costume_Title'].map(csvEscape).join(',')];
-        state.users.forEach(u => rows.push([u.User_ID, u.Name, u.Name_EN, u.Department, u.Costume_Title].map(csvEscape).join(',')));
-        downloadFile('dream-career-users-v8.csv', rows.join('\n'), 'text/csv;charset=utf-8');
-      } else if (kind === 'votes') {
-        const rows = [['Vote_ID', 'Timestamp', 'Voter_ID', 'Nominee_ID', 'Status', 'Reason'].map(csvEscape).join(',')];
-        audited.forEach(v => rows.push([v.Vote_ID, v.Timestamp, v.Voter_ID, v.Nominee_ID, v.status, v.reason].map(csvEscape).join(',')));
-        downloadFile('dream-career-votes-v8.csv', rows.join('\n'), 'text/csv;charset=utf-8');
-      } else {
-        const ranked = state.users
-          .map(u => ({ ...u, Score: scores.get(u.User_ID) || 0 }))
-          .sort((a, b) => b.Score - a.Score)
-          .slice(0, 3);
-        const rows = [['Rank', 'User_ID', 'Name', 'Name_EN', 'Department', 'Costume_Title', 'Score'].map(csvEscape).join(',')];
-        ranked.forEach((r, i) => rows.push([i + 1, r.User_ID, r.Name, r.Name_EN, r.Department, r.Costume_Title, r.Score].map(csvEscape).join(',')));
-        downloadFile('dream-career-top3-v8.csv', rows.join('\n'), 'text/csv;charset=utf-8');
-      }
+    function exportCSV(type) {
+      const rows = type === 'users'
+        ? [['User_ID', 'Name_TH', 'Name_EN', 'Department', 'Costume'], ...state.users.map((u) => [u.id, u.name, u.nameEn, u.dept, u.costume])]
+        : [['Vote_ID', 'Time', 'Voter_ID', 'Nominee_ID', 'Status', 'Reason'], ...computeVotesAudit().map((a) => [a.id, a.time, a.voterId, a.nomineeId, a.status, a.reasonText])];
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(`${type}-dream-career-gala.csv`, csv, 'text/csv;charset=utf-8;');
     }
 
     function exportJSON() {
-      if (!isAdmin) return openAdminModal();
-      downloadFile('dream-career-voting-export-v8.json', JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2), 'application/json');
+      downloadFile('dream-career-gala.json', JSON.stringify(state, null, 2), 'application/json');
     }
 
-    function renderBadges() {
-      const setBadge = (id, label, open) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = `px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2 ${
-          open ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-slate-900/75 border-slate-600/40 text-slate-300'
-        }`;
-        el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${open ? 'bg-emerald-400' : 'bg-slate-500'}"></span><span>${label}: ${open ? 'OPEN' : 'CLOSED'}</span>`;
-      };
-      setBadge('badge-checkin', lang === 'en' ? 'Check-in' : 'ลงชื่อ', state.settings.CheckIn_Open);
-      setBadge('badge-voting', lang === 'en' ? 'Voting' : 'โหวต', state.settings.Voting_Open);
-      setBadge('badge-results', lang === 'en' ? 'Results' : 'ประกาศผล', state.settings.Results_Open);
-
-      const authBtn = document.getElementById('btn-admin-auth');
-      const authLabel = document.getElementById('admin-auth-label');
-      const authIcon = document.getElementById('admin-auth-icon');
-      if (authBtn && authLabel && authIcon) {
-        authIcon.textContent = isAdmin ? '🔓' : '🔐';
-        authLabel.textContent = isAdmin ? 'Admin Lock' : 'Admin Login';
-        authBtn.className = `px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border transition flex items-center gap-2 ${
-          isAdmin ? 'gala-btn-gold border-amber-200' : 'bg-slate-950/80 text-amber-200 border-amber-300/35 hover:bg-slate-900'
-        }`;
-      }
-
-      document.getElementById('lang-btn-th')?.classList.toggle('gala-btn-gold', lang === 'th');
-      document.getElementById('lang-btn-en')?.classList.toggle('gala-btn-gold', lang === 'en');
-    }
-
-    function renderUsers() {
-      const tbody = document.getElementById('users-tbody');
-      const pill = document.getElementById('users-count-pill');
-      if (pill) pill.textContent = `${state.users.length} ${lang === 'en' ? 'people' : 'คน'}`;
-      if (!tbody) return;
-      tbody.innerHTML = state.users.length
-        ? state.users.map(u => `
-            <tr>
-              <td class="py-2.5 px-3.5 font-mono text-amber-200">${u.User_ID}</td>
-              <td class="py-2.5 px-3.5 font-semibold">${u.Name}</td>
-              <td class="py-2.5 px-3.5 text-slate-300">${u.Name_EN || '-'}</td>
-              <td class="py-2.5 px-3.5 text-slate-300">${deptLabel(u.Department)}</td>
-              <td class="py-2.5 px-3.5 text-amber-100">${u.Costume_Title}</td>
-              <td class="py-2.5 px-3.5 text-center">
-                ${isAdmin ? `<button type="button" onclick="deleteUser('${u.User_ID}')" class="text-rose-300 hover:text-rose-100 font-bold">✕</button>` : '<span class="text-slate-500">—</span>'}
-              </td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">${lang === 'en' ? 'No attendees yet.' : 'ยังไม่มีผู้ลงทะเบียน'}</td></tr>`;
-    }
-
-    function renderVoteTab() {
-      const open = Boolean(state.settings.Voting_Open);
-      document.getElementById('vote-closed-banner')?.classList.toggle('hidden', open);
-      const submitBtn = document.getElementById('btn-vote-submit');
-      if (submitBtn) {
-        submitBtn.disabled = !open;
-        submitBtn.classList.toggle('opacity-50', !open);
-        submitBtn.classList.toggle('cursor-not-allowed', !open);
-      }
-
-      const voterSelect = document.getElementById('voter-select');
-      if (voterSelect) {
-        const prev = voterSelect.value;
-        voterSelect.innerHTML = state.users.length
-          ? state.users.map(u => `<option value="${u.User_ID}">${u.Name} (${u.Name_EN})</option>`).join('')
-          : `<option value="">${lang === 'en' ? 'Please check in first' : 'กรุณาลงชื่อเข้างานก่อน'}</option>`;
-        if (prev && state.users.some(u => u.User_ID === prev)) voterSelect.value = prev;
-      }
-      populateNominees();
-    }
-
-    function renderResults() {
-      if (!isAdmin) return;
-      const canShow = Boolean(state.settings.Results_Open) || hostPeek;
-      document.getElementById('results-locked-card')?.classList.toggle('hidden', canShow);
-      document.getElementById('results-content')?.classList.toggle('hidden', !canShow);
-
-      const btnRes = document.getElementById('btn-toggle-results');
-      if (btnRes) {
-        btnRes.textContent = `Results_Open: ${state.settings.Results_Open ? 'ON' : 'OFF'}`;
-        btnRes.className = `px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border transition ${
-          state.settings.Results_Open ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-slate-900/80 border-amber-300/30 text-amber-200'
-        }`;
-      }
-      const btnPeek = document.getElementById('btn-toggle-peek');
-      if (btnPeek) btnPeek.textContent = hostPeek ? '👁️ Hide Host Peek' : '👁️ Host Peek';
-
-      const validVotes = evaluateVotes().filter(v => v.status === 'valid');
-      const tally = new Map();
-      validVotes.forEach(v => tally.set(v.Nominee_ID, (tally.get(v.Nominee_ID) || 0) + 1));
-
-      const ranked = state.users
-        .map(u => ({ ...u, Score: tally.get(u.User_ID) || 0 }))
-        .sort((a, b) => b.Score - a.Score || a.User_ID.localeCompare(b.User_ID));
-
-      const top3 = ranked.slice(0, 3);
-      const podiumOrder = [top3[1], top3[0], top3[2]].filter(Boolean);
-      const styles = [
-        { cls: 'podium-silver', medal: '🥈 #2', h: 'md:min-h-[220px]' },
-        { cls: 'podium-gold', medal: '👑 #1', h: 'md:min-h-[270px]' },
-        { cls: 'podium-bronze', medal: '🥉 #3', h: 'md:min-h-[200px]' }
-      ];
-      const podiumGrid = document.getElementById('podium-grid');
-      if (podiumGrid) {
-        podiumGrid.innerHTML = podiumOrder.map((person, idx) => {
-          const st = styles[idx] || styles[2];
-          return `
-            <div class="rounded-3xl p-6 text-center flex flex-col justify-between ${st.cls} ${st.h}">
-              <div class="text-sm font-extrabold text-amber-200">${st.medal}</div>
-              <div class="my-3">
-                <div class="text-xl font-extrabold text-white">${person.Name}</div>
-                <div class="text-xs text-slate-300">${person.Name_EN || ''}</div>
-                <div class="text-sm text-amber-100 mt-1">${person.Costume_Title}</div>
-              </div>
-              <div class="text-3xl font-extrabold text-amber-200 tabular-nums">${person.Score} pts</div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const lbBody = document.getElementById('leaderboard-tbody');
-      if (lbBody) {
-        lbBody.innerHTML = ranked.map((r, i) => `
-          <tr>
-            <td class="py-2.5 px-4 font-bold text-amber-200">${i + 1}</td>
-            <td class="py-2.5 px-4 font-mono">${r.User_ID}</td>
-            <td class="py-2.5 px-4 font-semibold">${r.Name}</td>
-            <td class="py-2.5 px-4 text-slate-300">${r.Name_EN || '-'}</td>
-            <td class="py-2.5 px-4 text-slate-300">${deptLabel(r.Department)}</td>
-            <td class="py-2.5 px-4">${r.Costume_Title}</td>
-            <td class="py-2.5 px-4 text-right font-extrabold text-amber-200">${r.Score}</td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    function renderAdmin() {
-      if (!isAdmin) return;
-      const paintToggle = (id, key, label) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const on = Boolean(state.settings[key]);
-        el.className = `p-4 rounded-2xl border text-left transition ${
-          on ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-100' : 'bg-slate-950/60 border-amber-300/20 text-slate-300'
-        }`;
-        el.innerHTML = `<div class="text-xs uppercase opacity-75">${key}</div><div class="text-lg font-extrabold mt-1">${label}: ${on ? 'OPEN' : 'CLOSED'}</div>`;
-      };
-      paintToggle('toggle-checkin', 'CheckIn_Open', 'ลงชื่อ');
-      paintToggle('toggle-voting', 'Voting_Open', 'โหวต');
-      paintToggle('toggle-results', 'Results_Open', 'ประกาศผล');
+    function renderAll() {
+      populateDepartments();
+      renderBadgesAndButtons();
+      renderUsersAndSelects();
+      renderKpis();
+      renderResults();
       renderAudit();
     }
 
-    function renderAudit() {
-      const tbody = document.getElementById('audit-tbody');
-      if (!tbody) return;
-      const byId = new Map(state.users.map(u => [u.User_ID, u.Name]));
-      const audited = evaluateVotes().filter(v => auditFilter === 'all' || v.status === auditFilter);
-
-      document.querySelectorAll('.audit-filter-btn').forEach(btn => {
-        const active = btn.dataset.filter === auditFilter;
-        btn.className = `audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border ${
-          active ? 'gala-btn-gold border-amber-200' : 'bg-slate-900/70 text-slate-300 border-amber-300/20'
-        }`;
-      });
-
-      tbody.innerHTML = audited.length
-        ? audited.map(v => `
-            <tr>
-              <td class="py-2.5 px-3.5 font-mono text-amber-200">${v.Vote_ID}</td>
-              <td class="py-2.5 px-3.5 text-slate-400">${String(v.Timestamp || '').slice(0, 19).replace('T', ' ')}</td>
-              <td class="py-2.5 px-3.5">${byId.get(v.Voter_ID) || v.Voter_ID}</td>
-              <td class="py-2.5 px-3.5">${byId.get(v.Nominee_ID) || v.Nominee_ID}</td>
-              <td class="py-2.5 px-3.5 font-bold ${v.status === 'valid' ? 'text-emerald-300' : 'text-rose-300'}">${v.status}</td>
-              <td class="py-2.5 px-3.5 text-slate-300">${v.reason}</td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">—</td></tr>`;
-    }
-
-    function render() {
-      const audited = evaluateVotes();
-      const validCount = audited.filter(v => v.status === 'valid').length;
-      const invalidCount = audited.length - validCount;
-
-      document.getElementById('stat-users').textContent = state.users.length;
-      document.getElementById('stat-votes').textContent = state.votes.length;
-      document.getElementById('stat-valid').textContent = validCount;
-      document.getElementById('stat-invalid').textContent = invalidCount;
-
-      renderBadges();
-      updateTabButtons();
-      renderUsers();
-      renderVoteTab();
-      renderResults();
-      renderAdmin();
-    }
-
-    // เริ่มต้นระบบ
-    populateDepartments();
-    render();
-    if (hasBackend()) {
-      syncFromServer(true);
-      setInterval(() => syncFromServer(true), POLL_INTERVAL_MS);
-    }
+    loadLocalState();
+    renderAll();
+    syncFromServer(true);
+    setInterval(() => syncFromServer(true), 12000);
   </script>
 </body>
 </html>
