@@ -246,11 +246,13 @@
     <section id="panel-results" class="hidden space-y-5">
       <div class="gala-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
         <h2 id="results-heading" class="text-lg font-extrabold text-fuchsia-700">ประกาศผล 1–3</h2>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-tie-mode" type="button" onclick="toggleTieMode()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-fuchsia-100 border-2 border-fuchsia-300 text-fuchsia-900"></button>
           <button id="btn-toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 border-2 border-amber-300 text-amber-900"></button>
           <button id="btn-toggle-peek" type="button" onclick="toggleHostPeek()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-100 border-2 border-cyan-300 text-cyan-900"></button>
         </div>
       </div>
+      <div id="tie-alert-banner" class="hidden rounded-2xl p-4 bg-amber-100 border-2 border-amber-400 text-amber-950 text-sm font-bold"></div>
       <div id="results-locked-card" class="gala-card rounded-3xl p-8 text-center text-slate-600 font-semibold">ยังไม่เปิดประกาศผล</div>
       <div id="results-content" class="hidden space-y-5">
         <div id="podium-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
@@ -353,39 +355,23 @@
     const STORAGE_KEY = 'dream_career_gala_v8_state';
 
     const DEPARTMENTS_TH = [
-      'ฝ่ายบริหาร',
-      'สุขศึกษาและพลศึกษา',
-      'ภาษาไทย',
-      'วิทยาศาสตร์และเทคโนโลยี (วิทย์)',
-      'วิทยาศาสตร์และเทคโนโลยี(คอม)',
-      'คณิตศาสตร์',
-      'ภาษาต่างประเทศ',
-      'ศิลปศึกษา ดนตรี นาฏศิลป์',
-      'สังคมศึกษา ศาสนาและวัฒนธรรม',
-      'การงานอาชีพ',
+      'ฝ่ายบริหาร', 'สุขศึกษาและพลศึกษา', 'ภาษาไทย',
+      'วิทยาศาสตร์และเทคโนโลยี (วิทย์)', 'วิทยาศาสตร์และเทคโนโลยี(คอม)',
+      'คณิตศาสตร์', 'ภาษาต่างประเทศ', 'ศิลปศึกษา ดนตรี นาฏศิลป์',
+      'สังคมศึกษา ศาสนาและวัฒนธรรม', 'การงานอาชีพ',
       'กิจกรรมพัฒนาผู้เรียน (แนะแนว)',
       'เจ้าหน้าที่ อัตราจ้าง ลูกจ้างชั่วคราว และครูช่วยสอน',
-      'ลูกจ้างประจำ',
-      'แม่บ้าน',
-      'Foreign Teacher',
+      'ลูกจ้างประจำ', 'แม่บ้าน', 'Foreign Teacher',
     ];
 
     const DEPARTMENTS_EN = [
-      'Administration',
-      'Health & Physical Education',
-      'Thai Language',
-      'Science & Technology (Science)',
-      'Science & Technology (Computing)',
-      'Mathematics',
-      'Foreign Languages',
-      'Arts, Music & Performing Arts',
-      'Social Studies, Religion & Culture',
-      'Occupations & Technology',
+      'Administration', 'Health & Physical Education', 'Thai Language',
+      'Science & Technology (Science)', 'Science & Technology (Computing)',
+      'Mathematics', 'Foreign Languages', 'Arts, Music & Performing Arts',
+      'Social Studies, Religion & Culture', 'Occupations & Technology',
       'Student Development (Guidance)',
       'Staff, Contract Employees & Teaching Assistants',
-      'Permanent Employees',
-      'Housekeeping',
-      'Foreign Teacher',
+      'Permanent Employees', 'Housekeeping', 'Foreign Teacher',
     ];
 
     const I18N = {
@@ -421,6 +407,9 @@
         lblReason: 'เหตุผล (ไม่บังคับ)', phReason: 'เช่น แต่งกายสร้างสรรค์มาก', submitVote: 'ส่งคะแนนโหวต',
         resultsHeading: 'ประกาศผล 1–3', resultsLocked: 'ยังไม่เปิดประกาศผล',
         peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
+        tieModeAll: '🤝 เสมอ: โชว์ทุกคนใน 1–3', tieModeStrict: '📌 เสมอ: จำกัด 3 ช่อง',
+        tieBadge: 'เสมอกัน',
+        tieAlertPrefix: '⚠️ มีคะแนนเสมอกันในอันดับ 1–3:',
         simSelf: 'จำลองโหวตตัวเอง', simDup: 'จำลองโหวตซ้ำ',
         auditHeading: 'Audit Log', filterAll: 'ทั้งหมด', filterValid: 'ผ่าน', filterSelf: 'โหวตตัวเอง', filterDup: 'ซ้ำ',
         thVoter: 'ผู้โหวต', thNominee: 'ผู้ถูกโหวต', thDetail: 'รายละเอียด', noVotes: 'ยังไม่มีคะแนนโหวต',
@@ -459,6 +448,9 @@
         lblReason: 'Reason (optional)', phReason: 'e.g., Creative costume', submitVote: 'Submit Vote',
         resultsHeading: 'Top 3 Results', resultsLocked: 'Results are not published yet.',
         peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
+        tieModeAll: '🤝 Tie: Show All in Top 3', tieModeStrict: '📌 Tie: Strict 3 Slots',
+        tieBadge: 'TIE',
+        tieAlertPrefix: '⚠️ Tied scores in Top 3:',
         simSelf: 'Simulate Self Vote', simDup: 'Simulate Duplicate Vote',
         auditHeading: 'Audit Log', filterAll: 'All', filterValid: 'Valid', filterSelf: 'Self', filterDup: 'Duplicate',
         thVoter: 'Voter', thNominee: 'Nominee', thDetail: 'Detail', noVotes: 'No votes',
@@ -468,7 +460,7 @@
     };
 
     const state = {
-      lang: 'th', activeTab: 'checkin', isAdmin: false, hostPeek: false, auditFilter: 'all',
+      lang: 'th', activeTab: 'checkin', isAdmin: false, hostPeek: false, tieMode: 'all', auditFilter: 'all',
       settings: { CheckIn_Open: true, Voting_Open: false, Results_Open: false },
       users: [], votes: [], audit: [], leaderboard: [], top3: [],
       stats: { usersCount: 0, votesCount: 0, validCount: 0, invalidCount: 0 },
@@ -486,8 +478,7 @@
       if (!dept) return '';
       if (state.lang !== 'en') return dept;
       const idxTh = DEPARTMENTS_TH.indexOf(dept);
-      if (idxTh !== -1) return DEPARTMENTS_EN[idxTh];
-      return dept;
+      return idxTh !== -1 ? DEPARTMENTS_EN[idxTh] : dept;
     }
     function normalizeUser(u) {
       const id = String(u.User_ID || u.id || '').trim();
@@ -497,12 +488,40 @@
       const costume = String(u.Costume || u.Costume_Title || u.costume || '').trim();
       return { User_ID: id, Name: nameTh, Name_TH: nameTh, Name_EN: nameEn, Department: dept, Costume: costume, Costume_Title: costume };
     }
+
+    // Competition ranking (1, 1, 3 or 1, 2, 2) + tie counts
+    function buildRankedLeaderboard(rows = []) {
+      const sorted = [...rows].sort((a, b) => (Number(b.Score ?? 0) - Number(a.Score ?? 0)) || String(a.User_ID || '').localeCompare(String(b.User_ID || '')));
+      const scoreCounts = new Map();
+      sorted.forEach((r) => {
+        const s = Number(r.Score ?? 0);
+        scoreCounts.set(s, (scoreCounts.get(s) || 0) + 1);
+      });
+      let rank = 0;
+      let prevScore = null;
+      return sorted.map((r, idx) => {
+        const s = Number(r.Score ?? 0);
+        if (idx === 0 || s !== prevScore) {
+          rank = idx + 1;
+          prevScore = s;
+        }
+        return { ...r, Score: s, Rank: rank, TieCount: scoreCounts.get(s) || 1, IsTie: (scoreCounts.get(s) || 1) > 1 };
+      });
+    }
+
+    function getPodiumRows(rankedRows) {
+      if (state.tieMode === 'strict') return rankedRows.slice(0, 3);
+      const top3Ranks = rankedRows.filter((r) => r.Rank <= 3);
+      return top3Ranks.length ? top3Ranks : rankedRows.slice(0, 3);
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const p = JSON.parse(raw);
         if (p.lang) state.lang = p.lang;
+        if (p.tieMode === 'strict' || p.tieMode === 'all') state.tieMode = p.tieMode;
         if (p.settings) state.settings = { ...state.settings, ...p.settings };
         if (Array.isArray(p.users)) state.users = p.users.map(normalizeUser);
         if (Array.isArray(p.votes)) state.votes = p.votes;
@@ -514,7 +533,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          lang: state.lang, settings: state.settings, users: state.users,
+          lang: state.lang, tieMode: state.tieMode, settings: state.settings, users: state.users,
           votes: state.votes, leaderboard: state.leaderboard, top3: state.top3, stats: state.stats,
         }));
       } catch (_) {}
@@ -555,8 +574,8 @@
       const scoreMap = new Map();
       state.users.forEach((u) => scoreMap.set(u.User_ID, 0));
       state.audit.forEach((v) => { if (v.valid && scoreMap.has(v.Nominee_ID)) scoreMap.set(v.Nominee_ID, (scoreMap.get(v.Nominee_ID) || 0) + 1); });
-      state.leaderboard = state.users.map((u) => ({ ...u, Score: scoreMap.get(u.User_ID) || 0 })).sort((a, b) => b.Score - a.Score || a.User_ID.localeCompare(b.User_ID));
-      state.top3 = state.leaderboard.slice(0, 3);
+      state.leaderboard = buildRankedLeaderboard(state.users.map((u) => ({ ...u, Score: scoreMap.get(u.User_ID) || 0 })));
+      state.top3 = getPodiumRows(state.leaderboard);
       state.stats = {
         usersCount: state.users.length, votesCount: state.votes.length,
         validCount: state.audit.filter((x) => x.valid).length, invalidCount: state.audit.filter((x) => !x.valid).length,
@@ -573,7 +592,7 @@
         if (Array.isArray(data.users)) state.users = data.users.map(normalizeUser);
         if (state.isAdmin && Array.isArray(data.votes)) state.votes = data.votes;
         if (Array.isArray(data.audit)) state.audit = data.audit;
-        if (Array.isArray(data.leaderboard)) state.leaderboard = data.leaderboard;
+        if (Array.isArray(data.leaderboard)) state.leaderboard = buildRankedLeaderboard(data.leaderboard);
         if (Array.isArray(data.top3)) state.top3 = data.top3;
         if (data.stats) state.stats = { ...state.stats, ...data.stats };
         if (!state.audit.length && state.votes.length) computeLocalAuditAndLeaderboard();
@@ -583,6 +602,11 @@
       }
     }
     function setLanguage(lang) { state.lang = lang === 'en' ? 'en' : 'th'; document.documentElement.lang = state.lang; saveState(); renderAll(); }
+    function toggleTieMode() {
+      state.tieMode = state.tieMode === 'all' ? 'strict' : 'all';
+      saveState();
+      renderAll();
+    }
     function populateDepartmentSelects() {
       const t = I18N[state.lang] || I18N.th;
       const deptsFromUsers = [...new Set(state.users.map((u) => u.Department).filter(Boolean))];
@@ -685,17 +709,11 @@
       const t = I18N[state.lang] || I18N.th;
       const voterDept = document.getElementById('voter-dept-select').value;
       const voterSel = document.getElementById('voter-select');
-      const candidates = voterDept
-        ? state.users.filter((u) => u.Department === voterDept)
-        : [];
+      const candidates = voterDept ? state.users.filter((u) => u.Department === voterDept) : [];
       voterSel.disabled = !voterDept;
       voterSel.innerHTML = `<option value="">${voterDept ? t.selectVoter : t.selectVoterDeptFirst}</option>` +
         candidates.map((u) => `<option value="${esc(u.User_ID)}">${esc(u.User_ID)} · ${esc(u.Name_TH)} (${esc(formatDepartmentLabel(u.Department))})</option>`).join('');
-      if (preserveValue && candidates.some((u) => u.User_ID === preserveValue)) {
-        voterSel.value = preserveValue;
-      } else {
-        voterSel.value = '';
-      }
+      voterSel.value = (preserveValue && candidates.some((u) => u.User_ID === preserveValue)) ? preserveValue : '';
     }
     function onVoterDepartmentChange() {
       renderVoterOptions('');
@@ -760,7 +778,11 @@
       else if (type === 'votes') {
         const src = state.audit.length ? state.audit : state.votes;
         dl('votes.csv', [['Vote_ID', 'Timestamp', 'Voter_ID', 'Nominee_ID', 'Reason', 'Status', 'Invalid_Reason'], ...src.map((v) => [v.Vote_ID, v.Timestamp, v.Voter_ID, v.Nominee_ID, v.Reason, v.Status || (v.valid === false ? 'INVALID' : 'VALID'), v.reasonInvalid || v.Invalid_Reason || ''])]);
-      } else dl('top3.csv', [['Rank', 'User_ID', 'Name_TH', 'Department', 'Costume', 'Score'], ...state.leaderboard.slice(0, 3).map((r, i) => [i + 1, r.User_ID, r.Name_TH, r.Department, r.Costume, r.Score ?? 0])]);
+      } else {
+        const ranked = buildRankedLeaderboard(state.leaderboard);
+        const podiumRows = getPodiumRows(ranked);
+        dl('top3_2027.csv', [['Rank', 'Tie', 'User_ID', 'Name_TH', 'Department', 'Costume', 'Score'], ...podiumRows.map((r) => [r.Rank, r.IsTie ? 'TIE' : '', r.User_ID, r.Name_TH, r.Department, r.Costume, r.Score ?? 0])]);
+      }
     }
     function exportJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -889,15 +911,51 @@
       const canShowResults = Boolean(state.settings.Results_Open) || state.hostPeek;
       document.getElementById('results-locked-card').classList.toggle('hidden', canShowResults);
       document.getElementById('results-content').classList.toggle('hidden', !canShowResults);
+      document.getElementById('btn-tie-mode').textContent = state.tieMode === 'all' ? t.tieModeAll : t.tieModeStrict;
       document.getElementById('btn-toggle-results').textContent = `Results_Open: ${state.settings.Results_Open ? 'ON' : 'OFF'}`;
       document.getElementById('btn-toggle-peek').textContent = state.hostPeek ? t.peekHide : t.peekShow;
 
-      const top3 = state.top3.length ? state.top3 : state.leaderboard.slice(0, 3);
-      const podiumClasses = ['podium-gold md:order-2', 'podium-silver md:order-1', 'podium-bronze md:order-3'];
-      const podiumMedals = ['👑 #1', '🥈 #2', '🥉 #3'];
-      document.getElementById('podium-grid').innerHTML = top3.map((r, i) => `<div class="rounded-3xl p-5 ${podiumClasses[i] || 'gala-card'}"><div class="text-xs font-extrabold uppercase tracking-wider">${podiumMedals[i] || `Rank #${i + 1}`}</div><div class="font-gala text-xl font-extrabold mt-1">${esc(r.Name || r.Name_TH || '')}</div><div class="text-xs opacity-85 mt-0.5">${esc(formatDepartmentLabel(r.Department || ''))} · ${esc(r.Costume_Title || r.Costume || '')}</div><div class="text-3xl font-extrabold mt-3 tabular-nums">${r.Score ?? 0}</div></div>`).join('');
+      const rankedBoard = buildRankedLeaderboard(state.leaderboard);
+      const podiumRows = getPodiumRows(rankedBoard);
+      const tiedRanks = [...new Set(podiumRows.filter((r) => r.IsTie && r.Rank <= 3).map((r) => r.Rank))];
+      const tieAlert = document.getElementById('tie-alert-banner');
+      if (canShowResults && tiedRanks.length) {
+        const summary = tiedRanks.map((rk) => {
+          const group = rankedBoard.filter((x) => x.Rank === rk);
+          const names = group.map((x) => `${x.Name || x.Name_TH} (${x.Score})`).join(', ');
+          return `#${rk}: ${names}`;
+        }).join(' · ');
+        tieAlert.textContent = `${t.tieAlertPrefix} ${summary}`;
+        tieAlert.classList.remove('hidden');
+      } else {
+        tieAlert.classList.add('hidden');
+      }
 
-      document.getElementById('leaderboard-tbody').innerHTML = state.leaderboard.map((r, i) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-4 font-extrabold text-amber-600">${i + 1}</td><td class="py-2.5 px-4 font-mono font-bold text-fuchsia-700">${esc(r.User_ID)}</td><td class="py-2.5 px-4 font-bold text-slate-900">${esc(r.Name || r.Name_TH || '')}</td><td class="py-2.5 px-4 text-cyan-700">${esc(looksLikeEmail(r.Name_EN) ? '-' : (r.Name_EN || '-'))}</td><td class="py-2.5 px-4 text-slate-700">${esc(formatDepartmentLabel(r.Department || ''))}</td><td class="py-2.5 px-4 text-pink-700 font-semibold">${esc(r.Costume_Title || r.Costume || '')}</td><td class="py-2.5 px-4 text-right font-extrabold text-amber-600">${r.Score ?? 0}</td></tr>`).join('');
+      const podiumStyleByRank = { 1: 'podium-gold', 2: 'podium-silver', 3: 'podium-bronze' };
+      const medalByRank = { 1: '👑 #1', 2: '🥈 #2', 3: '🥉 #3' };
+      document.getElementById('podium-grid').innerHTML = podiumRows.map((r) => `
+        <div class="rounded-3xl p-5 ${podiumStyleByRank[r.Rank] || 'gala-card'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider">${medalByRank[r.Rank] || `Rank #${r.Rank}`}</span>
+            ${r.IsTie ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/85 text-fuchsia-800 border border-fuchsia-300">${esc(t.tieBadge)} (${r.TieCount})</span>` : ''}
+          </div>
+          <div class="font-gala text-xl font-extrabold mt-1">${esc(r.Name || r.Name_TH || '')}</div>
+          <div class="text-xs opacity-85 mt-0.5">${esc(formatDepartmentLabel(r.Department || ''))} · ${esc(r.Costume_Title || r.Costume || '')}</div>
+          <div class="text-3xl font-extrabold mt-3 tabular-nums">${r.Score ?? 0}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('leaderboard-tbody').innerHTML = rankedBoard.map((r) => `
+        <tr class="hover:bg-pink-50/60">
+          <td class="py-2.5 px-4 font-extrabold text-amber-600">${r.Rank} ${r.IsTie ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-900 border border-amber-300">${esc(t.tieBadge)}</span>` : ''}</td>
+          <td class="py-2.5 px-4 font-mono font-bold text-fuchsia-700">${esc(r.User_ID)}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-900">${esc(r.Name || r.Name_TH || '')}</td>
+          <td class="py-2.5 px-4 text-cyan-700">${esc(looksLikeEmail(r.Name_EN) ? '-' : (r.Name_EN || '-'))}</td>
+          <td class="py-2.5 px-4 text-slate-700">${esc(formatDepartmentLabel(r.Department || ''))}</td>
+          <td class="py-2.5 px-4 text-pink-700 font-semibold">${esc(r.Costume_Title || r.Costume || '')}</td>
+          <td class="py-2.5 px-4 text-right font-extrabold text-amber-600">${r.Score ?? 0}</td>
+        </tr>
+      `).join('');
 
       document.getElementById('toggle-checkin').textContent = `CheckIn_Open: ${state.settings.CheckIn_Open ? 'OPEN' : 'CLOSED'}`;
       document.getElementById('toggle-voting').textContent = `Voting_Open: ${state.settings.Voting_Open ? 'OPEN' : 'CLOSED'}`;
