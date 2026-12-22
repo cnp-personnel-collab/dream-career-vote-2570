@@ -12,62 +12,76 @@
     body {
       font-family: 'Noto Sans Thai', sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(255, 64, 154, 0.34), transparent 36%),
-        radial-gradient(circle at 88% 14%, rgba(34, 211, 238, 0.28), transparent 38%),
-        radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.26), transparent 46%),
-        radial-gradient(circle at 78% 85%, rgba(168, 85, 247, 0.3), transparent 42%),
-        linear-gradient(155deg, #1b0933 0%, #2a0a2e 45%, #0c1229 100%);
-      color: #f8fafc;
+        radial-gradient(circle at 8% 8%, rgba(255, 107, 179, 0.45), transparent 36%),
+        radial-gradient(circle at 92% 12%, rgba(0, 212, 255, 0.42), transparent 38%),
+        radial-gradient(circle at 52% 2%, rgba(255, 221, 51, 0.52), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(167, 139, 250, 0.42), transparent 42%),
+        linear-gradient(145deg, #fff5fb 0%, #eefcff 48%, #fffbeb 100%);
+      color: #1e1b4b;
       min-height: 100vh;
       overflow-x: hidden;
     }
     .font-gala { font-family: 'Cormorant Garamond', 'Noto Sans Thai', serif; }
     .gala-card {
-      background: linear-gradient(145deg, rgba(32, 14, 54, 0.88), rgba(14, 20, 44, 0.9));
-      border: 1px solid rgba(253, 224, 71, 0.32);
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.95);
       box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.45),
-        0 0 0 1px rgba(244, 114, 182, 0.14) inset;
-      backdrop-filter: blur(12px);
+        0 16px 38px rgba(124, 58, 237, 0.12),
+        0 0 0 2px rgba(251, 113, 133, 0.22);
+      backdrop-filter: blur(14px);
     }
     .gala-title-glow {
-      background: linear-gradient(90deg, #fde047 0%, #fb7185 35%, #38bdf8 70%, #fde047 100%);
+      background: linear-gradient(90deg, #ec4899 0%, #f59e0b 32%, #06b6d4 65%, #8b5cf6 100%);
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: galaShine 6s linear infinite;
+      animation: galaShine 5s linear infinite;
     }
     @keyframes galaShine {
       to { background-position: 200% center; }
     }
     .gala-btn-gold {
-      background: linear-gradient(135deg, #facc15 0%, #fb7185 52%, #a855f7 100%);
+      background: linear-gradient(135deg, #ff4d9d 0%, #ff9f1c 52%, #00bbf9 100%);
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.32);
+      text-shadow: 0 1px 2px rgba(30, 27, 75, 0.35);
+      box-shadow: 0 10px 22px rgba(255, 77, 157, 0.32);
     }
     .gala-btn-gold:hover {
-      filter: brightness(1.08);
+      filter: brightness(1.06);
       transform: translateY(-1px);
     }
     .gala-pill-festive {
-      background: linear-gradient(90deg, rgba(236, 72, 153, 0.24), rgba(250, 204, 21, 0.22), rgba(56, 189, 248, 0.24));
-      border: 1px solid rgba(253, 224, 71, 0.45);
+      background: linear-gradient(90deg, #ffe4f1 0%, #fef9c3 50%, #e0f7ff 100%);
+      border: 1.5px solid #f472b6;
+      color: #9d174d;
+    }
+    .gala-input {
+      background: #ffffff;
+      color: #1e1b4b;
+      border: 2px solid #fbcfe8;
+    }
+    .gala-input:focus {
+      outline: none;
+      border-color: #06b6d4;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
     }
     .podium-gold {
-      background: linear-gradient(160deg, rgba(250, 204, 21, 0.34), rgba(236, 72, 153, 0.18), rgba(24, 14, 46, 0.94));
-      border: 1px solid rgba(254, 240, 138, 0.72);
-      box-shadow: 0 16px 38px rgba(250, 204, 21, 0.2);
+      background: linear-gradient(155deg, #fef08a 0%, #fde047 45%, #fbcfe8 100%);
+      border: 2px solid #f59e0b;
+      color: #451a03;
+      box-shadow: 0 16px 34px rgba(245, 158, 11, 0.28);
     }
     .podium-silver {
-      background: linear-gradient(160deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.18), rgba(17, 24, 48, 0.94));
-      border: 1px solid rgba(186, 230, 253, 0.6);
-      box-shadow: 0 14px 32px rgba(56, 189, 248, 0.16);
+      background: linear-gradient(155deg, #e0f2fe 0%, #bae6fd 50%, #ddd6fe 100%);
+      border: 2px solid #38bdf8;
+      color: #0c4a6e;
+      box-shadow: 0 14px 28px rgba(56, 189, 248, 0.24);
     }
     .podium-bronze {
-      background: linear-gradient(160deg, rgba(244, 114, 182, 0.3), rgba(251, 146, 60, 0.2), rgba(34, 14, 42, 0.94));
-      border: 1px solid rgba(251, 146, 60, 0.62);
-      box-shadow: 0 14px 32px rgba(244, 114, 182, 0.16);
+      background: linear-gradient(155deg, #ffedd5 0%, #fed7aa 50%, #fbcfe8 100%);
+      border: 2px solid #fb7185;
+      color: #7c2d12;
+      box-shadow: 0 14px 28px rgba(251, 113, 133, 0.24);
     }
   </style>
 </head>
@@ -75,16 +89,16 @@
   <div class="max-w-6xl mx-auto">
     <!-- Header -->
     <header class="gala-card rounded-3xl p-5 sm:p-7 mb-5 relative overflow-hidden">
-      <div class="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-cyan-400/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-cyan-300/35 blur-2xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-pink-300/35 blur-2xl"></div>
       <div class="relative flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span id="gala-ribbon-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold tracking-widest gala-pill-festive text-amber-200 mb-2">NEW YEAR GALA · 2026</span>
-          <h1 id="app-title" class="font-gala gala-title-glow text-2xl sm:text-4xl font-bold">Dream Career Gala · งานเลี้ยงปีใหม่</h1>
-          <p id="app-subtitle" class="text-xs sm:text-sm text-slate-200/90 mt-1">ระบบโหวตชุดธีม "อาชีพในฝัน"</p>
+          <span id="gala-ribbon-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold tracking-widest gala-pill-festive mb-2">🎉 NEW YEAR GALA · 2026 ✨</span>
+          <h1 id="app-title" class="font-gala gala-title-glow text-2xl sm:text-4xl font-extrabold">Dream Career Gala · งานเลี้ยงปีใหม่</h1>
+          <p id="app-subtitle" class="text-xs sm:text-sm text-slate-700 font-medium mt-1">ระบบโหวตชุดธีม "อาชีพในฝัน"</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex rounded-2xl p-1 bg-slate-950/75 border border-fuchsia-400/30">
+          <div class="flex rounded-2xl p-1 bg-pink-50 border-2 border-pink-200">
             <button id="lang-btn-th" type="button" onclick="setLanguage('th')">TH</button>
             <button id="lang-btn-en" type="button" onclick="setLanguage('en')">EN</button>
           </div>
@@ -103,34 +117,34 @@
     </header>
 
     <!-- Message Banner -->
-    <div id="message-banner" class="hidden gala-card rounded-2xl p-4 mb-5 border flex items-center justify-between gap-3">
+    <div id="message-banner" class="hidden gala-card rounded-2xl p-4 mb-5 border-2 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span id="message-icon" class="text-xl">✨</span>
         <div>
-          <div id="message-title" class="font-bold text-sm text-amber-200"></div>
-          <div id="message-text" class="text-xs text-slate-200"></div>
+          <div id="message-title" class="font-bold text-sm text-fuchsia-700"></div>
+          <div id="message-text" class="text-xs text-slate-700"></div>
         </div>
       </div>
-      <button type="button" onclick="hideMessage()" class="text-slate-300 hover:text-white text-sm px-2">✕</button>
+      <button type="button" onclick="hideMessage()" class="text-slate-500 hover:text-slate-900 text-sm px-2">✕</button>
     </div>
 
     <!-- KPIs -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-      <div class="gala-card rounded-2xl p-4 border-t-2 border-t-amber-300/70">
-        <div id="kpi-users-label" class="text-xs text-amber-100/75">ลงชื่อแล้ว</div>
-        <div id="stat-users" class="text-2xl font-extrabold text-amber-300 mt-1">0</div>
+      <div class="gala-card rounded-2xl p-4 border-t-4 border-t-amber-400">
+        <div id="kpi-users-label" class="text-xs font-bold text-amber-700">ลงชื่อแล้ว</div>
+        <div id="stat-users" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
       </div>
-      <div class="gala-card rounded-2xl p-4 border-t-2 border-t-cyan-300/70">
-        <div id="kpi-votes-label" class="text-xs text-cyan-100/75">โหวตทั้งหมด</div>
-        <div id="stat-votes" class="text-2xl font-extrabold text-cyan-300 mt-1">0</div>
+      <div class="gala-card rounded-2xl p-4 border-t-4 border-t-cyan-400">
+        <div id="kpi-votes-label" class="text-xs font-bold text-cyan-700">โหวตทั้งหมด</div>
+        <div id="stat-votes" class="text-2xl font-extrabold text-cyan-600 mt-1">0</div>
       </div>
-      <div class="gala-card rounded-2xl p-4 border-t-2 border-t-emerald-300/70">
-        <div id="kpi-valid-label" class="text-xs text-emerald-100/75">ผ่านกติกา</div>
-        <div id="stat-valid" class="text-2xl font-extrabold text-emerald-300 mt-1">0</div>
+      <div class="gala-card rounded-2xl p-4 border-t-4 border-t-emerald-400">
+        <div id="kpi-valid-label" class="text-xs font-bold text-emerald-700">ผ่านกติกา</div>
+        <div id="stat-valid" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
       </div>
-      <div class="gala-card rounded-2xl p-4 border-t-2 border-t-pink-400/70">
-        <div id="kpi-invalid-label" class="text-xs text-pink-100/75">ถูกตัดสิทธิ์</div>
-        <div id="stat-invalid" class="text-2xl font-extrabold text-pink-300 mt-1">0</div>
+      <div class="gala-card rounded-2xl p-4 border-t-4 border-t-rose-400">
+        <div id="kpi-invalid-label" class="text-xs font-bold text-rose-700">ถูกตัดสิทธิ์</div>
+        <div id="stat-invalid" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
       </div>
     </section>
 
@@ -145,8 +159,8 @@
     <!-- Locked Panel -->
     <section id="admin-locked-panel" class="hidden gala-card rounded-3xl p-8 text-center mb-6">
       <div class="text-3xl mb-2">🔐</div>
-      <h2 id="locked-title" class="text-xl font-bold text-amber-200">สงวนสิทธิ์สำหรับผู้ดูแลระบบ</h2>
-      <p id="locked-desc" class="text-sm text-slate-300 mt-1 mb-4">กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ</p>
+      <h2 id="locked-title" class="text-xl font-bold text-fuchsia-700">สงวนสิทธิ์สำหรับผู้ดูแลระบบ</h2>
+      <p id="locked-desc" class="text-sm text-slate-600 mt-1 mb-4">กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ</p>
       <button id="locked-login-btn" type="button" onclick="openAdminModal()" class="px-5 py-2.5 rounded-xl font-bold gala-btn-gold transition">Admin Login</button>
     </section>
 
@@ -154,17 +168,17 @@
     <section id="panel-checkin" class="space-y-5">
       <div class="gala-card rounded-3xl p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 id="checkin-heading" class="text-lg font-bold text-amber-200">ลงชื่อเข้างาน</h2>
+          <h2 id="checkin-heading" class="text-lg font-extrabold text-fuchsia-700">ลงชื่อเข้างาน</h2>
           <div id="admin-checkin-tools" class="hidden flex flex-wrap gap-2">
-            <button id="btn-seed-demo" type="button" onclick="seedDemoData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-fuchsia-500/25 border border-amber-300/45 text-amber-100 hover:bg-fuchsia-500/35 transition">เติมข้อมูลตัวอย่าง</button>
-            <button id="btn-open-reset" type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/25 border border-rose-400/50 text-rose-100 hover:bg-rose-500/35 transition">รีเซ็ตข้อมูล</button>
+            <button id="btn-seed-demo" type="button" onclick="seedDemoData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 border-2 border-amber-400 text-amber-900 hover:bg-amber-200 transition">เติมข้อมูลตัวอย่าง</button>
+            <button id="btn-open-reset" type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-100 border-2 border-rose-400 text-rose-800 hover:bg-rose-200 transition">รีเซ็ตข้อมูล</button>
           </div>
         </div>
         <form onsubmit="handleCheckIn(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input id="user-name" required placeholder="ชื่อ-นามสกุล (ไทย)" class="rounded-xl bg-slate-950/75 border border-fuchsia-300/30 focus:border-amber-300 focus:outline-none px-3.5 py-2.5 text-sm" />
-          <input id="user-name-en" required placeholder="Name (English)" class="rounded-xl bg-slate-950/75 border border-cyan-300/30 focus:border-amber-300 focus:outline-none px-3.5 py-2.5 text-sm" />
-          <select id="user-department" required class="rounded-xl bg-slate-950/75 border border-amber-300/30 focus:border-amber-300 focus:outline-none px-3.5 py-2.5 text-sm"></select>
-          <input id="user-costume" required placeholder="ชุดอาชีพในฝัน" class="rounded-xl bg-slate-950/75 border border-purple-300/30 focus:border-amber-300 focus:outline-none px-3.5 py-2.5 text-sm" />
+          <input id="user-name" required placeholder="ชื่อ-นามสกุล (ไทย)" class="rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+          <input id="user-name-en" required placeholder="Name (English)" class="rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+          <select id="user-department" required class="rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+          <input id="user-costume" required placeholder="ชุดอาชีพในฝัน" class="rounded-xl gala-input px-3.5 py-2.5 text-sm" />
           <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
             <button id="btn-submit-checkin" type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold transition">ยืนยันลงชื่อ</button>
           </div>
@@ -173,22 +187,22 @@
 
       <div class="gala-card rounded-3xl p-5 sm:p-6">
         <div class="flex items-center justify-between mb-3">
-          <h3 id="users-heading" class="font-bold text-amber-200">รายชื่อผู้ลงชื่อ</h3>
-          <span id="users-count-pill" class="text-xs px-3 py-1 rounded-full gala-pill-festive text-amber-100">0 คน</span>
+          <h3 id="users-heading" class="font-extrabold text-fuchsia-700">รายชื่อผู้ลงชื่อ</h3>
+          <span id="users-count-pill" class="text-xs font-bold px-3 py-1 rounded-full gala-pill-festive">0 คน</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs text-amber-200/90 border-b border-fuchsia-300/20">
+            <thead class="text-xs font-extrabold text-fuchsia-800 bg-pink-50/90 border-b-2 border-pink-200">
               <tr>
-                <th id="th-users-id" class="py-2 px-3.5">ID</th>
-                <th id="th-users-name" class="py-2 px-3.5">ชื่อ-นามสกุล</th>
-                <th id="th-users-en" class="py-2 px-3.5">Name (EN)</th>
-                <th id="th-users-dept" class="py-2 px-3.5">กลุ่มสาระฯ</th>
-                <th id="th-users-costume" class="py-2 px-3.5">ชุด</th>
-                <th id="th-users-status" class="py-2 px-3.5 text-center">สถานะ</th>
+                <th id="th-users-id" class="py-2.5 px-3.5">ID</th>
+                <th id="th-users-name" class="py-2.5 px-3.5">ชื่อ-นามสกุล</th>
+                <th id="th-users-en" class="py-2.5 px-3.5">Name (EN)</th>
+                <th id="th-users-dept" class="py-2.5 px-3.5">กลุ่มสาระฯ</th>
+                <th id="th-users-costume" class="py-2.5 px-3.5">ชุด</th>
+                <th id="th-users-status" class="py-2.5 px-3.5 text-center">สถานะ</th>
               </tr>
             </thead>
-            <tbody id="users-tbody" class="divide-y divide-fuchsia-500/15"></tbody>
+            <tbody id="users-tbody" class="divide-y divide-pink-100"></tbody>
           </table>
         </div>
       </div>
@@ -196,27 +210,27 @@
 
     <!-- Panel 2: Vote -->
     <section id="panel-vote" class="hidden gala-card rounded-3xl p-5 sm:p-6 space-y-4">
-      <div id="vote-closed-banner" class="hidden rounded-2xl p-3.5 bg-rose-500/20 border border-rose-400/50 text-rose-100 text-sm font-semibold">
+      <div id="vote-closed-banner" class="hidden rounded-2xl p-3.5 bg-rose-100 border-2 border-rose-300 text-rose-800 text-sm font-semibold">
         ขณะนี้ปิดระบบโหวตชั่วคราว
       </div>
-      <h2 id="vote-heading" class="text-lg font-bold text-amber-200">โหวตชุดธีม "อาชีพในฝัน"</h2>
+      <h2 id="vote-heading" class="text-lg font-extrabold text-fuchsia-700">โหวตชุดธีม "อาชีพในฝัน"</h2>
       <form onsubmit="handleVoteSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label id="lbl-voter" class="block text-xs text-slate-200 mb-1">ผู้โหวต</label>
-          <select id="voter-select" required onchange="onVoterChange(); onNomineeDepartmentChange();" class="w-full rounded-xl bg-slate-950/75 border border-fuchsia-300/30 px-3.5 py-2.5 text-sm"></select>
-          <div id="voter-status-hint" class="text-xs text-amber-200 mt-1"></div>
+          <label id="lbl-voter" class="block text-xs font-bold text-slate-700 mb-1">ผู้โหวต</label>
+          <select id="voter-select" required onchange="onVoterChange(); onNomineeDepartmentChange();" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+          <div id="voter-status-hint" class="text-xs font-semibold text-fuchsia-700 mt-1"></div>
         </div>
         <div>
-          <label id="lbl-nominee-dept" class="block text-xs text-slate-200 mb-1">กรองกลุ่มสาระฯ ผู้ถูกโหวต</label>
-          <select id="nominee-dept-select" onchange="onNomineeDepartmentChange()" class="w-full rounded-xl bg-slate-950/75 border border-cyan-300/30 px-3.5 py-2.5 text-sm"></select>
+          <label id="lbl-nominee-dept" class="block text-xs font-bold text-slate-700 mb-1">กรองกลุ่มสาระฯ ผู้ถูกโหวต</label>
+          <select id="nominee-dept-select" onchange="onNomineeDepartmentChange()" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
         </div>
         <div>
-          <label id="lbl-nominee" class="block text-xs text-slate-200 mb-1">ผู้ถูกโหวต</label>
-          <select id="nominee-select" required class="w-full rounded-xl bg-slate-950/75 border border-amber-300/30 px-3.5 py-2.5 text-sm"></select>
+          <label id="lbl-nominee" class="block text-xs font-bold text-slate-700 mb-1">ผู้ถูกโหวต</label>
+          <select id="nominee-select" required class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
         </div>
         <div>
-          <label id="lbl-reason" class="block text-xs text-slate-200 mb-1">เหตุผล (ไม่บังคับ)</label>
-          <input id="vote-reason" placeholder="เช่น แต่งกายสร้างสรรค์มาก" class="w-full rounded-xl bg-slate-950/75 border border-purple-300/30 px-3.5 py-2.5 text-sm" />
+          <label id="lbl-reason" class="block text-xs font-bold text-slate-700 mb-1">เหตุผล (ไม่บังคับ)</label>
+          <input id="vote-reason" placeholder="เช่น แต่งกายสร้างสรรค์มาก" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm" />
         </div>
         <div class="md:col-span-2 flex justify-end">
           <button id="btn-submit-vote" type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold transition">ส่งคะแนนโหวต</button>
@@ -227,29 +241,29 @@
     <!-- Panel 3: Results -->
     <section id="panel-results" class="hidden space-y-5">
       <div class="gala-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="results-heading" class="text-lg font-bold text-amber-200">ประกาศผล 1–3</h2>
+        <h2 id="results-heading" class="text-lg font-extrabold text-fuchsia-700">ประกาศผล 1–3</h2>
         <div class="flex gap-2">
-          <button id="btn-toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-amber-300/35"></button>
-          <button id="btn-toggle-peek" type="button" onclick="toggleHostPeek()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-cyan-300/35"></button>
+          <button id="btn-toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 border-2 border-amber-300 text-amber-900"></button>
+          <button id="btn-toggle-peek" type="button" onclick="toggleHostPeek()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-100 border-2 border-cyan-300 text-cyan-900"></button>
         </div>
       </div>
-      <div id="results-locked-card" class="gala-card rounded-3xl p-8 text-center text-slate-300">ยังไม่เปิดประกาศผล</div>
+      <div id="results-locked-card" class="gala-card rounded-3xl p-8 text-center text-slate-600 font-semibold">ยังไม่เปิดประกาศผล</div>
       <div id="results-content" class="hidden space-y-5">
         <div id="podium-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         <div class="gala-card rounded-3xl p-5 overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs text-amber-200/90 border-b border-fuchsia-300/20">
+            <thead class="text-xs font-extrabold text-fuchsia-800 bg-pink-50/90 border-b-2 border-pink-200">
               <tr>
-                <th class="py-2 px-4">#</th>
-                <th id="th-lb-id" class="py-2 px-4">ID</th>
-                <th id="th-lb-name" class="py-2 px-4">ชื่อ</th>
-                <th id="th-lb-en" class="py-2 px-4">Name (EN)</th>
-                <th id="th-lb-dept" class="py-2 px-4">กลุ่มสาระฯ</th>
-                <th id="th-lb-costume" class="py-2 px-4">ชุด</th>
-                <th id="th-lb-score" class="py-2 px-4 text-right">คะแนน</th>
+                <th class="py-2.5 px-4">#</th>
+                <th id="th-lb-id" class="py-2.5 px-4">ID</th>
+                <th id="th-lb-name" class="py-2.5 px-4">ชื่อ</th>
+                <th id="th-lb-en" class="py-2.5 px-4">Name (EN)</th>
+                <th id="th-lb-dept" class="py-2.5 px-4">กลุ่มสาระฯ</th>
+                <th id="th-lb-costume" class="py-2.5 px-4">ชุด</th>
+                <th id="th-lb-score" class="py-2.5 px-4 text-right">คะแนน</th>
               </tr>
             </thead>
-            <tbody id="leaderboard-tbody" class="divide-y divide-fuchsia-500/15"></tbody>
+            <tbody id="leaderboard-tbody" class="divide-y divide-pink-100"></tbody>
           </table>
         </div>
       </div>
@@ -259,23 +273,23 @@
     <section id="panel-admin" class="hidden space-y-5">
       <div class="gala-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2">
-          <button id="toggle-checkin" type="button" onclick="toggleSetting('CheckIn_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-amber-300/35"></button>
-          <button id="toggle-voting" type="button" onclick="toggleSetting('Voting_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-cyan-300/35"></button>
-          <button id="toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-fuchsia-300/35"></button>
+          <button id="toggle-checkin" type="button" onclick="toggleSetting('CheckIn_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 border-2 border-amber-300 text-amber-900"></button>
+          <button id="toggle-voting" type="button" onclick="toggleSetting('Voting_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-100 border-2 border-cyan-300 text-cyan-900"></button>
+          <button id="toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-fuchsia-100 border-2 border-fuchsia-300 text-fuchsia-900"></button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-sim-self" type="button" onclick="simulateSelfVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-pink-500/25 border border-pink-300/40">จำลองโหวตตัวเอง</button>
-          <button id="btn-sim-dup" type="button" onclick="simulateDuplicateVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-500/25 border border-purple-300/40">จำลองโหวตซ้ำ</button>
-          <button type="button" onclick="exportCSV('users')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-amber-300/35">CSV Users</button>
-          <button type="button" onclick="exportCSV('votes')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-cyan-300/35">CSV Votes</button>
-          <button type="button" onclick="exportCSV('top3')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-fuchsia-300/35">CSV Top3</button>
-          <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-950/75 border border-amber-300/35">JSON</button>
+          <button id="btn-sim-self" type="button" onclick="simulateSelfVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-100 border-2 border-rose-300 text-rose-900">จำลองโหวตตัวเอง</button>
+          <button id="btn-sim-dup" type="button" onclick="simulateDuplicateVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-100 border-2 border-purple-300 text-purple-900">จำลองโหวตซ้ำ</button>
+          <button type="button" onclick="exportCSV('users')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-amber-300 text-amber-900">CSV Users</button>
+          <button type="button" onclick="exportCSV('votes')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-cyan-300 text-cyan-900">CSV Votes</button>
+          <button type="button" onclick="exportCSV('top3')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-fuchsia-300 text-fuchsia-900">CSV Top3</button>
+          <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-violet-300 text-violet-900">JSON</button>
         </div>
       </div>
 
       <div class="gala-card rounded-3xl p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 id="audit-heading" class="font-bold text-amber-200">Audit Log</h3>
+          <h3 id="audit-heading" class="font-extrabold text-fuchsia-700">Audit Log</h3>
           <div class="flex gap-1.5">
             <button type="button" class="audit-filter-btn" data-filter="all" onclick="setAuditFilter('all')">All</button>
             <button type="button" class="audit-filter-btn" data-filter="valid" onclick="setAuditFilter('valid')">Valid</button>
@@ -285,17 +299,17 @@
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs text-amber-200/90 border-b border-fuchsia-300/20">
+            <thead class="text-xs font-extrabold text-fuchsia-800 bg-pink-50/90 border-b-2 border-pink-200">
               <tr>
-                <th class="py-2 px-3.5">Vote_ID</th>
-                <th class="py-2 px-3.5">Timestamp</th>
-                <th id="th-audit-voter" class="py-2 px-3.5">Voter</th>
-                <th id="th-audit-nominee" class="py-2 px-3.5">Nominee</th>
-                <th id="th-audit-status" class="py-2 px-3.5">Status</th>
-                <th id="th-audit-detail" class="py-2 px-3.5">Detail</th>
+                <th class="py-2.5 px-3.5">Vote_ID</th>
+                <th class="py-2.5 px-3.5">Timestamp</th>
+                <th id="th-audit-voter" class="py-2.5 px-3.5">Voter</th>
+                <th id="th-audit-nominee" class="py-2.5 px-3.5">Nominee</th>
+                <th id="th-audit-status" class="py-2.5 px-3.5">Status</th>
+                <th id="th-audit-detail" class="py-2.5 px-3.5">Detail</th>
               </tr>
             </thead>
-            <tbody id="audit-tbody" class="divide-y divide-fuchsia-500/15"></tbody>
+            <tbody id="audit-tbody" class="divide-y divide-pink-100"></tbody>
           </table>
         </div>
       </div>
@@ -303,28 +317,28 @@
   </div>
 
   <!-- Admin Modal -->
-  <div id="admin-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+  <div id="admin-modal" class="hidden fixed inset-0 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <form onsubmit="handleAdminLoginSubmit(event)" class="gala-card rounded-3xl p-6 w-full max-w-sm space-y-4">
-      <h3 id="modal-admin-title" class="text-lg font-bold text-amber-200">Admin Login</h3>
+      <h3 id="modal-admin-title" class="text-lg font-extrabold text-fuchsia-700">Admin Login</h3>
       <div class="flex gap-2">
-        <input id="admin-pin-input" type="password" autocomplete="off" placeholder="รหัสผู้ดูแลระบบ" class="flex-1 rounded-xl bg-slate-950 border border-fuchsia-300/35 px-3.5 py-2.5 text-sm" />
-        <button type="button" onclick="toggleAdminPasswordVisibility()" class="px-3 rounded-xl bg-slate-900 border border-amber-300/30">👁️</button>
+        <input id="admin-pin-input" type="password" autocomplete="off" placeholder="รหัสผู้ดูแลระบบ" class="flex-1 rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+        <button type="button" onclick="toggleAdminPasswordVisibility()" class="px-3 rounded-xl bg-pink-50 border-2 border-pink-200">👁️</button>
       </div>
       <div class="flex justify-end gap-2">
-        <button id="modal-admin-cancel" type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800">ยกเลิก</button>
+        <button id="modal-admin-cancel" type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">ยกเลิก</button>
         <button id="modal-admin-submit" type="submit" class="px-4 py-2 rounded-xl text-sm font-bold gala-btn-gold">เข้าสู่ระบบ</button>
       </div>
     </form>
   </div>
 
   <!-- Reset Modal -->
-  <div id="reset-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+  <div id="reset-modal" class="hidden fixed inset-0 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="gala-card rounded-3xl p-6 w-full max-w-sm space-y-4">
-      <h3 id="modal-reset-title" class="text-lg font-bold text-rose-300">ยืนยันล้างข้อมูลทั้งหมด?</h3>
-      <p id="modal-reset-desc" class="text-sm text-slate-300">ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง</p>
+      <h3 id="modal-reset-title" class="text-lg font-extrabold text-rose-600">ยืนยันล้างข้อมูลทั้งหมด?</h3>
+      <p id="modal-reset-desc" class="text-sm text-slate-600">ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง</p>
       <div class="flex justify-end gap-2">
-        <button id="modal-reset-cancel" type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800">ยกเลิก</button>
-        <button id="modal-reset-confirm" type="button" onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white">ยืนยันล้าง</button>
+        <button id="modal-reset-cancel" type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">ยกเลิก</button>
+        <button id="modal-reset-confirm" type="button" onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-500 text-white">ยืนยันล้าง</button>
       </div>
     </div>
   </div>
@@ -463,8 +477,8 @@
     function showMessage(title, text, kind = 'info') {
       const el = document.getElementById('message-banner');
       const iconMap = { ok: '✅', err: '⚠️', info: '✨' };
-      el.classList.remove('hidden', 'border-emerald-400/50', 'border-rose-400/50', 'border-amber-300/40');
-      el.classList.add(kind === 'ok' ? 'border-emerald-400/50' : kind === 'err' ? 'border-rose-400/50' : 'border-amber-300/40');
+      el.classList.remove('hidden', 'border-emerald-400', 'border-rose-400', 'border-amber-400');
+      el.classList.add(kind === 'ok' ? 'border-emerald-400' : kind === 'err' ? 'border-rose-400' : 'border-amber-400');
       document.getElementById('message-icon').textContent = iconMap[kind] || '✨';
       document.getElementById('message-title').textContent = title;
       document.getElementById('message-text').textContent = text;
@@ -543,9 +557,9 @@
       const txt = el.querySelector('span:last-child');
       txt.textContent = `${label}: ${isOpen ? t.open : t.closed}`;
       el.className = isOpen
-        ? 'px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2 bg-emerald-400/20 border-emerald-300/50 text-emerald-100 shadow-sm'
-        : 'px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2 bg-pink-500/20 border-pink-300/45 text-pink-100 shadow-sm';
-      if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${isOpen ? 'bg-emerald-300 animate-pulse' : 'bg-pink-400'}`;
+        ? 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-2 bg-emerald-100 border-emerald-400 text-emerald-800 shadow-sm'
+        : 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-2 bg-rose-100 border-rose-300 text-rose-800 shadow-sm';
+      if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`;
     }
     function switchTab(tab) { state.activeTab = tab; renderAll(); }
     function handleAdminAuthClick() {
@@ -680,16 +694,16 @@
 
     function renderAll() {
       const t = I18N[state.lang] || I18N.th;
-      document.getElementById('lang-btn-th').className = state.lang === 'th' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold gala-btn-gold' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-200';
-      document.getElementById('lang-btn-en').className = state.lang === 'en' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold gala-btn-gold' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-200';
+      document.getElementById('lang-btn-th').className = state.lang === 'th' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold gala-btn-gold' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-fuchsia-700';
+      document.getElementById('lang-btn-en').className = state.lang === 'en' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold gala-btn-gold' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-fuchsia-700';
       document.getElementById('gala-ribbon-badge').textContent = t.ribbon;
       document.getElementById('app-title').textContent = t.title;
       document.getElementById('app-subtitle').textContent = t.subtitle;
       document.getElementById('admin-auth-label').textContent = state.isAdmin ? t.adminLock : t.adminLogin;
       document.getElementById('admin-auth-icon').textContent = state.isAdmin ? '🔓' : '🔐';
       document.getElementById('btn-admin-auth').className = state.isAdmin
-        ? 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border transition flex items-center gap-2 bg-emerald-400/25 border-emerald-300/60 text-emerald-100'
-        : 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border transition flex items-center gap-2 gala-pill-festive text-amber-100';
+        ? 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-2 bg-emerald-100 border-emerald-400 text-emerald-800'
+        : 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-2 gala-pill-festive';
       setBadgeStyle('badge-checkin', t.checkinLbl, Boolean(state.settings.CheckIn_Open), t);
       setBadgeStyle('badge-voting', t.votingLbl, Boolean(state.settings.Voting_Open), t);
       setBadgeStyle('badge-results', t.resultsLbl, Boolean(state.settings.Results_Open), t);
@@ -770,8 +784,8 @@
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const active = btn.dataset.tab === state.activeTab;
         btn.className = active
-          ? 'tab-btn p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 gala-btn-gold'
-          : 'tab-btn p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-slate-950/60 text-slate-200 border border-fuchsia-300/20 hover:border-amber-300/50';
+          ? 'tab-btn p-3 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2 gala-btn-gold'
+          : 'tab-btn p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-pink-50/80 text-indigo-950 border-2 border-pink-200 hover:border-cyan-400';
       });
 
       document.getElementById('admin-checkin-tools')?.classList.toggle('hidden', !state.isAdmin);
@@ -786,8 +800,8 @@
       populateDepartmentSelects();
       document.getElementById('users-count-pill').textContent = `${state.users.length} ${t.peopleSuffix}`;
       document.getElementById('users-tbody').innerHTML = state.users.length
-        ? state.users.map((u) => `<tr><td class="py-2.5 px-3.5 font-mono text-amber-300">${esc(u.User_ID)}</td><td class="py-2.5 px-3.5 font-semibold">${esc(u.Name_TH)}</td><td class="py-2.5 px-3.5 text-cyan-200/90">${esc(looksLikeEmail(u.Name_EN) ? '-' : (u.Name_EN || '-'))}</td><td class="py-2.5 px-3.5">${esc(u.Department)}</td><td class="py-2.5 px-3.5 text-pink-200">${esc(u.Costume)}</td><td class="py-2.5 px-3.5 text-center text-slate-400">—</td></tr>`).join('')
-        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">${esc(t.noAttendees)}</td></tr>`;
+        ? state.users.map((u) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-3.5 font-mono font-bold text-fuchsia-700">${esc(u.User_ID)}</td><td class="py-2.5 px-3.5 font-bold text-slate-900">${esc(u.Name_TH)}</td><td class="py-2.5 px-3.5 text-cyan-700 font-medium">${esc(looksLikeEmail(u.Name_EN) ? '-' : (u.Name_EN || '-'))}</td><td class="py-2.5 px-3.5 text-slate-700">${esc(u.Department)}</td><td class="py-2.5 px-3.5 text-pink-700 font-semibold">${esc(u.Costume)}</td><td class="py-2.5 px-3.5 text-center text-slate-400">—</td></tr>`).join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-500">${esc(t.noAttendees)}</td></tr>`;
 
       const voterSel = document.getElementById('voter-select');
       const curVoter = voterSel.value;
@@ -805,9 +819,9 @@
       const top3 = state.top3.length ? state.top3 : state.leaderboard.slice(0, 3);
       const podiumClasses = ['podium-gold md:order-2', 'podium-silver md:order-1', 'podium-bronze md:order-3'];
       const podiumMedals = ['👑 #1', '🥈 #2', '🥉 #3'];
-      document.getElementById('podium-grid').innerHTML = top3.map((r, i) => `<div class="rounded-3xl p-5 ${podiumClasses[i] || 'gala-card'}"><div class="text-xs font-extrabold uppercase tracking-wider text-amber-200">${podiumMedals[i] || `Rank #${i + 1}`}</div><div class="font-gala text-xl font-extrabold mt-1">${esc(r.Name || r.Name_TH || '')}</div><div class="text-xs text-slate-200 mt-0.5">${esc(r.Department || '')} · ${esc(r.Costume_Title || r.Costume || '')}</div><div class="text-3xl font-extrabold text-amber-200 mt-3 tabular-nums">${r.Score ?? 0}</div></div>`).join('');
+      document.getElementById('podium-grid').innerHTML = top3.map((r, i) => `<div class="rounded-3xl p-5 ${podiumClasses[i] || 'gala-card'}"><div class="text-xs font-extrabold uppercase tracking-wider">${podiumMedals[i] || `Rank #${i + 1}`}</div><div class="font-gala text-xl font-extrabold mt-1">${esc(r.Name || r.Name_TH || '')}</div><div class="text-xs opacity-85 mt-0.5">${esc(r.Department || '')} · ${esc(r.Costume_Title || r.Costume || '')}</div><div class="text-3xl font-extrabold mt-3 tabular-nums">${r.Score ?? 0}</div></div>`).join('');
 
-      document.getElementById('leaderboard-tbody').innerHTML = state.leaderboard.map((r, i) => `<tr><td class="py-2.5 px-4 font-bold text-amber-300">${i + 1}</td><td class="py-2.5 px-4 font-mono">${esc(r.User_ID)}</td><td class="py-2.5 px-4 font-semibold">${esc(r.Name || r.Name_TH || '')}</td><td class="py-2.5 px-4 text-cyan-200/90">${esc(looksLikeEmail(r.Name_EN) ? '-' : (r.Name_EN || '-'))}</td><td class="py-2.5 px-4">${esc(r.Department || '')}</td><td class="py-2.5 px-4 text-pink-200">${esc(r.Costume_Title || r.Costume || '')}</td><td class="py-2.5 px-4 text-right font-extrabold text-amber-300">${r.Score ?? 0}</td></tr>`).join('');
+      document.getElementById('leaderboard-tbody').innerHTML = state.leaderboard.map((r, i) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-4 font-extrabold text-amber-600">${i + 1}</td><td class="py-2.5 px-4 font-mono font-bold text-fuchsia-700">${esc(r.User_ID)}</td><td class="py-2.5 px-4 font-bold text-slate-900">${esc(r.Name || r.Name_TH || '')}</td><td class="py-2.5 px-4 text-cyan-700">${esc(looksLikeEmail(r.Name_EN) ? '-' : (r.Name_EN || '-'))}</td><td class="py-2.5 px-4 text-slate-700">${esc(r.Department || '')}</td><td class="py-2.5 px-4 text-pink-700 font-semibold">${esc(r.Costume_Title || r.Costume || '')}</td><td class="py-2.5 px-4 text-right font-extrabold text-amber-600">${r.Score ?? 0}</td></tr>`).join('');
 
       document.getElementById('toggle-checkin').textContent = `CheckIn_Open: ${state.settings.CheckIn_Open ? 'OPEN' : 'CLOSED'}`;
       document.getElementById('toggle-voting').textContent = `Voting_Open: ${state.settings.Voting_Open ? 'OPEN' : 'CLOSED'}`;
@@ -815,7 +829,7 @@
 
       document.querySelectorAll('.audit-filter-btn').forEach((btn) => {
         const active = btn.dataset.filter === state.auditFilter;
-        btn.className = active ? 'audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border gala-btn-gold' : 'audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border bg-slate-950/65 text-slate-200 border-fuchsia-300/25';
+        btn.className = active ? 'audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border gala-btn-gold' : 'audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border-2 bg-white text-slate-700 border-pink-200';
       });
 
       const auditRows = (state.audit.length ? state.audit : state.votes).filter((v) => {
@@ -825,8 +839,8 @@
         return true;
       });
       document.getElementById('audit-tbody').innerHTML = auditRows.length
-        ? auditRows.map((v) => `<tr><td class="py-2.5 px-3.5 font-mono">${esc(v.Vote_ID || '')}</td><td class="py-2.5 px-3.5 text-slate-300">${esc(v.Timestamp || '')}</td><td class="py-2.5 px-3.5">${esc(v.Voter_ID || '')}</td><td class="py-2.5 px-3.5">${esc(v.Nominee_ID || '')}</td><td class="py-2.5 px-3.5 font-bold ${v.valid === false || v.Status === 'INVALID' ? 'text-rose-300' : 'text-emerald-300'}">${v.valid === false || v.Status === 'INVALID' ? 'INVALID' : 'VALID'}</td><td class="py-2.5 px-3.5 text-slate-200">${esc(v.reasonInvalid || v.Invalid_Reason || v.Reason || '')}</td></tr>`).join('')
-        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">${esc(t.noVotes)}</td></tr>`;
+        ? auditRows.map((v) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-3.5 font-mono text-fuchsia-700">${esc(v.Vote_ID || '')}</td><td class="py-2.5 px-3.5 text-slate-600">${esc(v.Timestamp || '')}</td><td class="py-2.5 px-3.5 font-semibold">${esc(v.Voter_ID || '')}</td><td class="py-2.5 px-3.5 font-semibold">${esc(v.Nominee_ID || '')}</td><td class="py-2.5 px-3.5 font-extrabold ${v.valid === false || v.Status === 'INVALID' ? 'text-rose-600' : 'text-emerald-600'}">${v.valid === false || v.Status === 'INVALID' ? 'INVALID' : 'VALID'}</td><td class="py-2.5 px-3.5 text-slate-700">${esc(v.reasonInvalid || v.Invalid_Reason || v.Reason || '')}</td></tr>`).join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-500">${esc(t.noVotes)}</td></tr>`;
     }
 
     loadState();
