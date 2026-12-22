@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dream Career Gala · งานเลี้ยงปีใหม่</title>
+  <title>Dream Career Gala · งานเลี้ยงปีใหม่ 2027</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,8 +93,8 @@
       <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-pink-300/35 blur-2xl"></div>
       <div class="relative flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span id="gala-ribbon-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold tracking-widest gala-pill-festive mb-2">🎉 NEW YEAR GALA · 2026 ✨</span>
-          <h1 id="app-title" class="font-gala gala-title-glow text-2xl sm:text-4xl font-extrabold">Dream Career Gala · งานเลี้ยงปีใหม่</h1>
+          <span id="gala-ribbon-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold tracking-widest gala-pill-festive mb-2">🎉 NEW YEAR GALA · 2027 ✨</span>
+          <h1 id="app-title" class="font-gala gala-title-glow text-2xl sm:text-4xl font-extrabold">Dream Career Gala · งานเลี้ยงปีใหม่ 2027</h1>
           <p id="app-subtitle" class="text-xs sm:text-sm text-slate-700 font-medium mt-1">ระบบโหวตชุดธีม "อาชีพในฝัน"</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -216,19 +216,23 @@
       <h2 id="vote-heading" class="text-lg font-extrabold text-fuchsia-700">โหวตชุดธีม "อาชีพในฝัน"</h2>
       <form onsubmit="handleVoteSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label id="lbl-voter" class="block text-xs font-bold text-slate-700 mb-1">ผู้โหวต</label>
+          <label id="lbl-voter-dept" class="block text-xs font-bold text-slate-700 mb-1">1. เลือกกลุ่มสาระฯ ของผู้โหวต</label>
+          <select id="voter-dept-select" onchange="onVoterDepartmentChange()" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+        </div>
+        <div>
+          <label id="lbl-voter" class="block text-xs font-bold text-slate-700 mb-1">2. เลือกรายชื่อตนเอง (ผู้โหวต)</label>
           <select id="voter-select" required onchange="onVoterChange(); onNomineeDepartmentChange();" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
           <div id="voter-status-hint" class="text-xs font-semibold text-fuchsia-700 mt-1"></div>
         </div>
         <div>
-          <label id="lbl-nominee-dept" class="block text-xs font-bold text-slate-700 mb-1">กรองกลุ่มสาระฯ ผู้ถูกโหวต</label>
+          <label id="lbl-nominee-dept" class="block text-xs font-bold text-slate-700 mb-1">3. กรองกลุ่มสาระฯ ผู้ถูกโหวต</label>
           <select id="nominee-dept-select" onchange="onNomineeDepartmentChange()" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
         </div>
         <div>
-          <label id="lbl-nominee" class="block text-xs font-bold text-slate-700 mb-1">ผู้ถูกโหวต</label>
+          <label id="lbl-nominee" class="block text-xs font-bold text-slate-700 mb-1">4. เลือกผู้ถูกโหวต</label>
           <select id="nominee-select" required class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
         </div>
-        <div>
+        <div class="md:col-span-2">
           <label id="lbl-reason" class="block text-xs font-bold text-slate-700 mb-1">เหตุผล (ไม่บังคับ)</label>
           <input id="vote-reason" placeholder="เช่น แต่งกายสร้างสรรค์มาก" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm" />
         </div>
@@ -349,21 +353,45 @@
     const STORAGE_KEY = 'dream_career_gala_v8_state';
 
     const DEPARTMENTS_TH = [
-      'ภาษาไทย', 'คณิตศาสตร์', 'วิทยาศาสตร์และเทคโนโลยี', 'สังคมศึกษา ศาสนา และวัฒนธรรม',
-      'สุขศึกษาและพลศึกษา', 'ศิลปะ', 'การงานอาชีพ', 'ภาษาต่างประเทศ',
-      'กิจกรรมพัฒนาผู้เรียน', 'บริหาร / สำนักงาน / บุคคล',
+      'ฝ่ายบริหาร',
+      'สุขศึกษาและพลศึกษา',
+      'ภาษาไทย',
+      'วิทยาศาสตร์และเทคโนโลยี (วิทย์)',
+      'วิทยาศาสตร์และเทคโนโลยี(คอม)',
+      'คณิตศาสตร์',
+      'ภาษาต่างประเทศ',
+      'ศิลปศึกษา ดนตรี นาฏศิลป์',
+      'สังคมศึกษา ศาสนาและวัฒนธรรม',
+      'การงานอาชีพ',
+      'กิจกรรมพัฒนาผู้เรียน (แนะแนว)',
+      'เจ้าหน้าที่ อัตราจ้าง ลูกจ้างชั่วคราว และครูช่วยสอน',
+      'ลูกจ้างประจำ',
+      'แม่บ้าน',
+      'Foreign Teacher',
     ];
 
     const DEPARTMENTS_EN = [
-      'Thai Language', 'Mathematics', 'Science & Technology', 'Social Studies, Religion & Culture',
-      'Health & Physical Education', 'Arts', 'Occupations & Technology', 'Foreign Languages',
-      'Student Development Activities', 'Administration / Office / HR',
+      'Administration',
+      'Health & Physical Education',
+      'Thai Language',
+      'Science & Technology (Science)',
+      'Science & Technology (Computing)',
+      'Mathematics',
+      'Foreign Languages',
+      'Arts, Music & Performing Arts',
+      'Social Studies, Religion & Culture',
+      'Occupations & Technology',
+      'Student Development (Guidance)',
+      'Staff, Contract Employees & Teaching Assistants',
+      'Permanent Employees',
+      'Housekeeping',
+      'Foreign Teacher',
     ];
 
     const I18N = {
       th: {
-        ribbon: '🎉 NEW YEAR GALA · 2026 ✨',
-        title: 'Dream Career Gala · งานเลี้ยงปีใหม่',
+        ribbon: '🎉 NEW YEAR GALA · 2027 ✨',
+        title: 'Dream Career Gala · งานเลี้ยงปีใหม่ 2027',
         subtitle: 'ระบบโหวตชุดธีม "อาชีพในฝัน" — ลงชื่อด้วยรหัสอัตโนมัติ เลือกกลุ่มสาระฯ แล้วโหวตผู้ที่ชอบ 1 คน (ห้ามโหวตตัวเอง)',
         adminLogin: 'Admin Login', adminLock: 'Admin Lock',
         checkinLbl: 'ลงชื่อ', votingLbl: 'โหวต', resultsLbl: 'ประกาศผล',
@@ -372,7 +400,9 @@
         kpiValid: 'ผ่านกติกา (Valid)', kpiInvalid: 'ถูกตัดสิทธิ์ (Invalid)',
         tabCheckIn: '1. ลงชื่อเข้างาน', tabVote: '2. โหวตชุด',
         tabResults: '3. ประกาศผล 1–3', tabAdmin: '4. ทีมงาน / ตาราง',
-        selectDept: '-- เลือกกลุ่มสาระฯ / กลุ่มงาน --', selectVoter: '-- เลือกผู้โหวต --',
+        selectDept: '-- เลือกกลุ่มสาระฯ / กลุ่มงาน --',
+        selectVoterDeptFirst: '-- เลือกกลุ่มสาระฯ ก่อน --',
+        selectVoter: '-- เลือกผู้โหวต --',
         selectNominee: '-- เลือกผู้ถูกโหวต --', peopleSuffix: 'คน',
         votedBadge: 'โหวตแล้ว', notVotedYet: 'ยังไม่ได้ใช้สิทธิ์โหวต',
         lockedTitle: 'สงวนสิทธิ์สำหรับผู้ดูแลระบบ',
@@ -384,7 +414,10 @@
         thDept: 'กลุ่มสาระฯ', thCostume: 'ชุด', thStatus: 'สถานะ', thScore: 'คะแนน',
         noAttendees: 'ยังไม่มีผู้ลงชื่อ',
         voteClosed: 'ขณะนี้ปิดระบบโหวตชั่วคราว', voteHeading: 'โหวตชุดธีม "อาชีพในฝัน"',
-        lblVoter: 'ผู้โหวต', lblNomineeDept: 'กรองกลุ่มสาระฯ ผู้ถูกโหวต', lblNominee: 'ผู้ถูกโหวต',
+        lblVoterDept: '1. เลือกกลุ่มสาระฯ ของผู้โหวต',
+        lblVoter: '2. เลือกรายชื่อตนเอง (ผู้โหวต)',
+        lblNomineeDept: '3. กรองกลุ่มสาระฯ ผู้ถูกโหวต',
+        lblNominee: '4. เลือกผู้ถูกโหวต',
         lblReason: 'เหตุผล (ไม่บังคับ)', phReason: 'เช่น แต่งกายสร้างสรรค์มาก', submitVote: 'ส่งคะแนนโหวต',
         resultsHeading: 'ประกาศผล 1–3', resultsLocked: 'ยังไม่เปิดประกาศผล',
         peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
@@ -395,8 +428,8 @@
         modalResetTitle: 'ยืนยันล้างข้อมูลทั้งหมด?', modalResetDesc: 'ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง', confirmReset: 'ยืนยันล้าง',
       },
       en: {
-        ribbon: '🎉 NEW YEAR GALA · 2026 ✨',
-        title: 'Dream Career Gala · New Year Party',
+        ribbon: '🎉 NEW YEAR GALA · 2027 ✨',
+        title: 'Dream Career Gala · New Year Party 2027',
         subtitle: 'Dream Career costume voting — auto ID, department check, and 1 valid vote per attendee.',
         adminLogin: 'Admin Login', adminLock: 'Admin Lock',
         checkinLbl: 'Check-in', votingLbl: 'Voting', resultsLbl: 'Results',
@@ -405,7 +438,9 @@
         kpiValid: 'Valid Votes', kpiInvalid: 'Invalid Votes',
         tabCheckIn: '1. Check-in', tabVote: '2. Vote',
         tabResults: '3. Top 3 Results', tabAdmin: '4. Admin / Tables',
-        selectDept: '-- Select Department --', selectVoter: '-- Select Voter --',
+        selectDept: '-- Select Department --',
+        selectVoterDeptFirst: '-- Select Voter Department First --',
+        selectVoter: '-- Select Voter --',
         selectNominee: '-- Select Nominee --', peopleSuffix: 'users',
         votedBadge: 'Voted', notVotedYet: 'Not voted yet',
         lockedTitle: 'Administrator Access Required',
@@ -417,7 +452,10 @@
         thDept: 'Department', thCostume: 'Costume', thStatus: 'Status', thScore: 'Score',
         noAttendees: 'No attendees',
         voteClosed: 'Voting is currently closed.', voteHeading: 'Dream Career Costume Vote',
-        lblVoter: 'Voter', lblNomineeDept: 'Filter Nominee Department', lblNominee: 'Nominee',
+        lblVoterDept: '1. Select Voter Department',
+        lblVoter: '2. Select Your Name (Voter)',
+        lblNomineeDept: '3. Filter Nominee Department',
+        lblNominee: '4. Select Nominee',
         lblReason: 'Reason (optional)', phReason: 'e.g., Creative costume', submitVote: 'Submit Vote',
         resultsHeading: 'Top 3 Results', resultsLocked: 'Results are not published yet.',
         peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
@@ -443,6 +481,13 @@
     }
     function looksLikeEmail(v) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
+    }
+    function formatDepartmentLabel(dept) {
+      if (!dept) return '';
+      if (state.lang !== 'en') return dept;
+      const idxTh = DEPARTMENTS_TH.indexOf(dept);
+      if (idxTh !== -1) return DEPARTMENTS_EN[idxTh];
+      return dept;
     }
     function normalizeUser(u) {
       const id = String(u.User_ID || u.id || '').trim();
@@ -540,15 +585,25 @@
     function setLanguage(lang) { state.lang = lang === 'en' ? 'en' : 'th'; document.documentElement.lang = state.lang; saveState(); renderAll(); }
     function populateDepartmentSelects() {
       const t = I18N[state.lang] || I18N.th;
-      const list = state.lang === 'en' ? DEPARTMENTS_EN : DEPARTMENTS_TH;
+      const deptsFromUsers = [...new Set(state.users.map((u) => u.Department).filter(Boolean))];
+      const mergedDepts = [...new Set([...DEPARTMENTS_TH, ...deptsFromUsers])];
+
       const deptSel = document.getElementById('user-department');
       const curDept = deptSel.value;
-      deptSel.innerHTML = `<option value="">${t.selectDept}</option>` + list.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      deptSel.innerHTML = `<option value="">${t.selectDept}</option>` +
+        mergedDepts.map((d) => `<option value="${esc(d)}">${esc(formatDepartmentLabel(d))}</option>`).join('');
       if (curDept) deptSel.value = curDept;
+
+      const voterDeptSel = document.getElementById('voter-dept-select');
+      const curVoterDept = voterDeptSel.value;
+      voterDeptSel.innerHTML = `<option value="">${t.selectVoterDeptFirst}</option>` +
+        mergedDepts.map((d) => `<option value="${esc(d)}">${esc(formatDepartmentLabel(d))}</option>`).join('');
+      if (curVoterDept) voterDeptSel.value = curVoterDept;
+
       const nomDeptSel = document.getElementById('nominee-dept-select');
       const curNomDept = nomDeptSel.value;
-      const mergedDepts = [...new Set([...list, ...state.users.map((u) => u.Department).filter(Boolean)])];
-      nomDeptSel.innerHTML = `<option value="">${t.selectDept}</option>` + mergedDepts.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      nomDeptSel.innerHTML = `<option value="">${t.selectDept}</option>` +
+        mergedDepts.map((d) => `<option value="${esc(d)}">${esc(formatDepartmentLabel(d))}</option>`).join('');
       if (curNomDept) nomDeptSel.value = curNomDept;
     }
     function setBadgeStyle(id, label, isOpen, t) {
@@ -602,9 +657,9 @@
     async function seedDemoData() {
       if (!state.isAdmin) return openAdminModal();
       const samples = [
-        { nameTh: 'เมย์ สุขใจ', nameEn: 'May Sukjai', dept: DEPARTMENTS_TH[0], costume: 'คุณหมอ' },
-        { nameTh: 'นิก ก้าวหน้า', nameEn: 'Nick Kaona', dept: DEPARTMENTS_TH[1], costume: 'นักบินอวกาศ' },
-        { nameTh: 'ฟ้า ใฝ่รู้', nameEn: 'Fah Fairu', dept: DEPARTMENTS_TH[2], costume: 'เชฟมิชลิน' },
+        { nameTh: 'เมย์ สุขใจ', nameEn: 'May Sukjai', dept: DEPARTMENTS_TH[2], costume: 'คุณหมอ' },
+        { nameTh: 'นิก ก้าวหน้า', nameEn: 'Nick Kaona', dept: DEPARTMENTS_TH[5], costume: 'นักบินอวกาศ' },
+        { nameTh: 'ฟ้า ใฝ่รู้', nameEn: 'Fah Fairu', dept: DEPARTMENTS_TH[3], costume: 'เชฟมิชลิน' },
       ];
       for (const s of samples) {
         await postToApi({ action: 'checkIn', Name: s.nameTh, Name_TH: s.nameTh, Name_EN: s.nameEn, Department: s.dept, Costume_Title: s.costume, Costume: s.costume, user: { name: s.nameTh, nameEn: s.nameEn, dept: s.dept, costume: s.costume } });
@@ -625,6 +680,27 @@
         state.stats.usersCount = state.users.length; saveState(); renderAll();
       }
       e.target.reset(); showMessage('Check-in Success', `ลงชื่อสำเร็จ: ${nameTh}`, 'ok'); await syncFromServer(true);
+    }
+    function renderVoterOptions(preserveValue = '') {
+      const t = I18N[state.lang] || I18N.th;
+      const voterDept = document.getElementById('voter-dept-select').value;
+      const voterSel = document.getElementById('voter-select');
+      const candidates = voterDept
+        ? state.users.filter((u) => u.Department === voterDept)
+        : [];
+      voterSel.disabled = !voterDept;
+      voterSel.innerHTML = `<option value="">${voterDept ? t.selectVoter : t.selectVoterDeptFirst}</option>` +
+        candidates.map((u) => `<option value="${esc(u.User_ID)}">${esc(u.User_ID)} · ${esc(u.Name_TH)} (${esc(formatDepartmentLabel(u.Department))})</option>`).join('');
+      if (preserveValue && candidates.some((u) => u.User_ID === preserveValue)) {
+        voterSel.value = preserveValue;
+      } else {
+        voterSel.value = '';
+      }
+    }
+    function onVoterDepartmentChange() {
+      renderVoterOptions('');
+      onVoterChange();
+      onNomineeDepartmentChange();
     }
     function onVoterChange() {
       const t = I18N[state.lang] || I18N.th;
@@ -689,7 +765,7 @@
     function exportJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'dream-career-gala-v8.json'; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = 'dream-career-gala-2027.json'; a.click(); URL.revokeObjectURL(url);
     }
 
     function renderAll() {
@@ -740,6 +816,7 @@
 
       document.getElementById('vote-closed-banner').textContent = t.voteClosed;
       document.getElementById('vote-heading').textContent = t.voteHeading;
+      document.getElementById('lbl-voter-dept').textContent = t.lblVoterDept;
       document.getElementById('lbl-voter').textContent = t.lblVoter;
       document.getElementById('lbl-nominee-dept').textContent = t.lblNomineeDept;
       document.getElementById('lbl-nominee').textContent = t.lblNominee;
@@ -797,16 +874,15 @@
       document.getElementById('panel-results').classList.toggle('hidden', needsAdmin || state.activeTab !== 'results');
       document.getElementById('panel-admin').classList.toggle('hidden', needsAdmin || state.activeTab !== 'admin');
 
+      const prevVoterId = document.getElementById('voter-select').value;
       populateDepartmentSelects();
+      renderVoterOptions(prevVoterId);
+
       document.getElementById('users-count-pill').textContent = `${state.users.length} ${t.peopleSuffix}`;
       document.getElementById('users-tbody').innerHTML = state.users.length
-        ? state.users.map((u) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-3.5 font-mono font-bold text-fuchsia-700">${esc(u.User_ID)}</td><td class="py-2.5 px-3.5 font-bold text-slate-900">${esc(u.Name_TH)}</td><td class="py-2.5 px-3.5 text-cyan-700 font-medium">${esc(looksLikeEmail(u.Name_EN) ? '-' : (u.Name_EN || '-'))}</td><td class="py-2.5 px-3.5 text-slate-700">${esc(u.Department)}</td><td class="py-2.5 px-3.5 text-pink-700 font-semibold">${esc(u.Costume)}</td><td class="py-2.5 px-3.5 text-center text-slate-400">—</td></tr>`).join('')
+        ? state.users.map((u) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-3.5 font-mono font-bold text-fuchsia-700">${esc(u.User_ID)}</td><td class="py-2.5 px-3.5 font-bold text-slate-900">${esc(u.Name_TH)}</td><td class="py-2.5 px-3.5 text-cyan-700 font-medium">${esc(looksLikeEmail(u.Name_EN) ? '-' : (u.Name_EN || '-'))}</td><td class="py-2.5 px-3.5 text-slate-700">${esc(formatDepartmentLabel(u.Department))}</td><td class="py-2.5 px-3.5 text-pink-700 font-semibold">${esc(u.Costume)}</td><td class="py-2.5 px-3.5 text-center text-slate-400">—</td></tr>`).join('')
         : `<tr><td colspan="6" class="py-6 text-center text-slate-500">${esc(t.noAttendees)}</td></tr>`;
 
-      const voterSel = document.getElementById('voter-select');
-      const curVoter = voterSel.value;
-      voterSel.innerHTML = `<option value="">${t.selectVoter}</option>` + state.users.map((u) => `<option value="${esc(u.User_ID)}">${esc(u.User_ID)} · ${esc(u.Name_TH)} (${esc(u.Department)})</option>`).join('');
-      if (curVoter) voterSel.value = curVoter;
       onVoterChange(); onNomineeDepartmentChange();
       document.getElementById('vote-closed-banner').classList.toggle('hidden', Boolean(state.settings.Voting_Open));
 
@@ -819,9 +895,9 @@
       const top3 = state.top3.length ? state.top3 : state.leaderboard.slice(0, 3);
       const podiumClasses = ['podium-gold md:order-2', 'podium-silver md:order-1', 'podium-bronze md:order-3'];
       const podiumMedals = ['👑 #1', '🥈 #2', '🥉 #3'];
-      document.getElementById('podium-grid').innerHTML = top3.map((r, i) => `<div class="rounded-3xl p-5 ${podiumClasses[i] || 'gala-card'}"><div class="text-xs font-extrabold uppercase tracking-wider">${podiumMedals[i] || `Rank #${i + 1}`}</div><div class="font-gala text-xl font-extrabold mt-1">${esc(r.Name || r.Name_TH || '')}</div><div class="text-xs opacity-85 mt-0.5">${esc(r.Department || '')} · ${esc(r.Costume_Title || r.Costume || '')}</div><div class="text-3xl font-extrabold mt-3 tabular-nums">${r.Score ?? 0}</div></div>`).join('');
+      document.getElementById('podium-grid').innerHTML = top3.map((r, i) => `<div class="rounded-3xl p-5 ${podiumClasses[i] || 'gala-card'}"><div class="text-xs font-extrabold uppercase tracking-wider">${podiumMedals[i] || `Rank #${i + 1}`}</div><div class="font-gala text-xl font-extrabold mt-1">${esc(r.Name || r.Name_TH || '')}</div><div class="text-xs opacity-85 mt-0.5">${esc(formatDepartmentLabel(r.Department || ''))} · ${esc(r.Costume_Title || r.Costume || '')}</div><div class="text-3xl font-extrabold mt-3 tabular-nums">${r.Score ?? 0}</div></div>`).join('');
 
-      document.getElementById('leaderboard-tbody').innerHTML = state.leaderboard.map((r, i) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-4 font-extrabold text-amber-600">${i + 1}</td><td class="py-2.5 px-4 font-mono font-bold text-fuchsia-700">${esc(r.User_ID)}</td><td class="py-2.5 px-4 font-bold text-slate-900">${esc(r.Name || r.Name_TH || '')}</td><td class="py-2.5 px-4 text-cyan-700">${esc(looksLikeEmail(r.Name_EN) ? '-' : (r.Name_EN || '-'))}</td><td class="py-2.5 px-4 text-slate-700">${esc(r.Department || '')}</td><td class="py-2.5 px-4 text-pink-700 font-semibold">${esc(r.Costume_Title || r.Costume || '')}</td><td class="py-2.5 px-4 text-right font-extrabold text-amber-600">${r.Score ?? 0}</td></tr>`).join('');
+      document.getElementById('leaderboard-tbody').innerHTML = state.leaderboard.map((r, i) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-4 font-extrabold text-amber-600">${i + 1}</td><td class="py-2.5 px-4 font-mono font-bold text-fuchsia-700">${esc(r.User_ID)}</td><td class="py-2.5 px-4 font-bold text-slate-900">${esc(r.Name || r.Name_TH || '')}</td><td class="py-2.5 px-4 text-cyan-700">${esc(looksLikeEmail(r.Name_EN) ? '-' : (r.Name_EN || '-'))}</td><td class="py-2.5 px-4 text-slate-700">${esc(formatDepartmentLabel(r.Department || ''))}</td><td class="py-2.5 px-4 text-pink-700 font-semibold">${esc(r.Costume_Title || r.Costume || '')}</td><td class="py-2.5 px-4 text-right font-extrabold text-amber-600">${r.Score ?? 0}</td></tr>`).join('');
 
       document.getElementById('toggle-checkin').textContent = `CheckIn_Open: ${state.settings.CheckIn_Open ? 'OPEN' : 'CLOSED'}`;
       document.getElementById('toggle-voting').textContent = `Voting_Open: ${state.settings.Voting_Open ? 'OPEN' : 'CLOSED'}`;
