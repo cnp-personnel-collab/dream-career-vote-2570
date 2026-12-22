@@ -159,4 +159,852 @@
     <!-- Locked Panel -->
     <section id="admin-locked-panel" class="hidden gala-card rounded-3xl p-8 text-center mb-6">
       <div class="text-3xl mb-2">🔐</div>
-      <h2 id="
+      <h2 id="locked-title" class="text-xl font-bold text-fuchsia-700">สงวนสิทธิ์สำหรับผู้ดูแลระบบ</h2>
+      <p id="locked-desc" class="text-sm text-slate-600 mt-1 mb-4">กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ</p>
+      <button id="locked-login-btn" type="button" onclick="openAdminModal()" class="px-5 py-2.5 rounded-xl font-bold gala-btn-gold transition">Admin Login</button>
+    </section>
+
+    <!-- Panel 1: Check-in -->
+    <section id="panel-checkin" class="space-y-5">
+      <div class="gala-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 id="checkin-heading" class="text-lg font-extrabold text-fuchsia-700">ลงชื่อเข้างาน</h2>
+          <div id="admin-checkin-tools" class="hidden flex flex-wrap gap-2">
+            <button id="btn-seed-demo" type="button" onclick="seedDemoData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 border-2 border-amber-400 text-amber-900 hover:bg-amber-200 transition">เติมข้อมูลตัวอย่าง</button>
+            <button id="btn-open-reset" type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-100 border-2 border-rose-400 text-rose-800 hover:bg-rose-200 transition">รีเซ็ตข้อมูล</button>
+          </div>
+        </div>
+        <form onsubmit="handleCheckIn(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="user-name" required placeholder="ชื่อ-นามสกุล (ไทย)" class="rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+          <input id="user-name-en" required placeholder="Name (English)" class="rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+          <select id="user-department" required class="rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+          <input id="user-costume" required placeholder="ชุดอาชีพในฝัน" class="rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+          <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+            <button id="btn-submit-checkin" type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold transition">ยืนยันลงชื่อ</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="gala-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="users-heading" class="font-extrabold text-fuchsia-700">รายชื่อผู้ลงชื่อ</h3>
+          <span id="users-count-pill" class="text-xs font-bold px-3 py-1 rounded-full gala-pill-festive">0 คน</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs font-extrabold text-fuchsia-800 bg-pink-50/90 border-b-2 border-pink-200">
+              <tr>
+                <th id="th-users-id" class="py-2.5 px-3.5">ID</th>
+                <th id="th-users-name" class="py-2.5 px-3.5">ชื่อ-นามสกุล</th>
+                <th id="th-users-en" class="py-2.5 px-3.5">Name (EN)</th>
+                <th id="th-users-dept" class="py-2.5 px-3.5">กลุ่มสาระฯ</th>
+                <th id="th-users-costume" class="py-2.5 px-3.5">ชุด</th>
+                <th id="th-users-status" class="py-2.5 px-3.5 text-center">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-pink-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Vote -->
+    <section id="panel-vote" class="hidden gala-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div id="vote-closed-banner" class="hidden rounded-2xl p-4 bg-rose-50 border-2 border-rose-300 text-rose-800 text-sm font-bold text-center">
+        ขณะนี้อยู่นอกเวลาโหวต — ช่องกรอกโหวตจะแสดงเมื่อเปิดโหวต
+      </div>
+      <div id="vote-form-wrap" class="space-y-4">
+        <h2 id="vote-heading" class="text-lg font-extrabold text-fuchsia-700">โหวตชุดธีม "อาชีพในฝัน"</h2>
+        <form onsubmit="handleVoteSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label id="lbl-voter-dept" class="block text-xs font-bold text-slate-700 mb-1">1. เลือกกลุ่มสาระฯ ของผู้โหวต</label>
+            <select id="voter-dept-select" onchange="onVoterDepartmentChange()" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+          </div>
+          <div>
+            <label id="lbl-voter" class="block text-xs font-bold text-slate-700 mb-1">2. เลือกรายชื่อตนเอง (ผู้โหวต)</label>
+            <select id="voter-select" required onchange="onVoterChange(); onNomineeDepartmentChange();" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+            <div id="voter-status-hint" class="text-xs font-semibold text-fuchsia-700 mt-1"></div>
+          </div>
+          <div>
+            <label id="lbl-nominee-dept" class="block text-xs font-bold text-slate-700 mb-1">3. กรองกลุ่มสาระฯ ผู้ถูกโหวต</label>
+            <select id="nominee-dept-select" onchange="onNomineeDepartmentChange()" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+          </div>
+          <div>
+            <label id="lbl-nominee" class="block text-xs font-bold text-slate-700 mb-1">4. เลือกผู้ถูกโหวต</label>
+            <select id="nominee-select" required class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
+          </div>
+          <div class="md:col-span-2">
+            <label id="lbl-reason" class="block text-xs font-bold text-slate-700 mb-1">เหตุผล (ไม่บังคับ)</label>
+            <input id="vote-reason" placeholder="เช่น แต่งกายสร้างสรรค์มาก" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="md:col-span-2 flex justify-end">
+            <button id="btn-submit-vote" type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold transition">ส่งคะแนนโหวต</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Panel 3: Results (Admin Only) -->
+    <section id="panel-results" class="hidden space-y-5">
+      <div class="gala-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="results-heading" class="text-lg font-extrabold text-fuchsia-700">ประกาศผล 1–3</h2>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-tie-mode" type="button" onclick="toggleTieMode()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-fuchsia-100 border-2 border-fuchsia-300 text-fuchsia-900"></button>
+          <button id="btn-toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 border-2 border-amber-300 text-amber-900"></button>
+          <button id="btn-toggle-peek" type="button" onclick="toggleHostPeek()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-100 border-2 border-cyan-300 text-cyan-900"></button>
+        </div>
+      </div>
+      <div id="tie-alert-banner" class="hidden rounded-2xl p-4 bg-amber-100 border-2 border-amber-400 text-amber-950 text-sm font-bold"></div>
+      <div id="results-locked-card" class="gala-card rounded-3xl p-8 text-center text-slate-600 font-semibold">ยังไม่เปิดประกาศผล</div>
+      <div id="results-content" class="hidden space-y-5">
+        <div id="podium-grid" class="flex flex-wrap justify-center gap-4"></div>
+        <div class="gala-card rounded-3xl p-5 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs font-extrabold text-fuchsia-800 bg-pink-50/90 border-b-2 border-pink-200">
+              <tr>
+                <th class="py-2.5 px-4">#</th>
+                <th id="th-lb-id" class="py-2.5 px-4">ID</th>
+                <th id="th-lb-name" class="py-2.5 px-4">ชื่อ</th>
+                <th id="th-lb-en" class="py-2.5 px-4">Name (EN)</th>
+                <th id="th-lb-dept" class="py-2.5 px-4">กลุ่มสาระฯ</th>
+                <th id="th-lb-costume" class="py-2.5 px-4">ชุด</th>
+                <th id="th-lb-score" class="py-2.5 px-4 text-right">คะแนน</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody" class="divide-y divide-pink-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 4: Admin (Admin Only) -->
+    <section id="panel-admin" class="hidden space-y-5">
+      <div class="gala-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button id="toggle-checkin" type="button" onclick="toggleSetting('CheckIn_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 border-2 border-amber-300 text-amber-900"></button>
+          <button id="toggle-voting" type="button" onclick="toggleSetting('Voting_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-100 border-2 border-cyan-300 text-cyan-900"></button>
+          <button id="toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-fuchsia-100 border-2 border-fuchsia-300 text-fuchsia-900"></button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-sim-self" type="button" onclick="simulateSelfVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-100 border-2 border-rose-300 text-rose-900">จำลองโหวตตัวเอง</button>
+          <button id="btn-sim-dup" type="button" onclick="simulateDuplicateVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-100 border-2 border-purple-300 text-purple-900">จำลองโหวตซ้ำ</button>
+          <button type="button" onclick="exportCSV('users')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-amber-300 text-amber-900">CSV Users</button>
+          <button type="button" onclick="exportCSV('votes')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-cyan-300 text-cyan-900">CSV Votes</button>
+          <button type="button" onclick="exportCSV('top3')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-fuchsia-300 text-fuchsia-900">CSV Top3</button>
+          <button type="button" onclick="exportJSON()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border-2 border-violet-300 text-violet-900">JSON</button>
+        </div>
+      </div>
+
+      <div class="gala-card rounded-3xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="audit-heading" class="font-extrabold text-fuchsia-700">Audit Log</h3>
+          <div class="flex gap-1.5">
+            <button type="button" class="audit-filter-btn" data-filter="all" onclick="setAuditFilter('all')">All</button>
+            <button type="button" class="audit-filter-btn" data-filter="valid" onclick="setAuditFilter('valid')">Valid</button>
+            <button type="button" class="audit-filter-btn" data-filter="self" onclick="setAuditFilter('self')">Self</button>
+            <button type="button" class="audit-filter-btn" data-filter="duplicate" onclick="setAuditFilter('duplicate')">Duplicate</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs font-extrabold text-fuchsia-800 bg-pink-50/90 border-b-2 border-pink-200">
+              <tr>
+                <th class="py-2.5 px-3.5">Vote_ID</th>
+                <th class="py-2.5 px-3.5">Timestamp</th>
+                <th id="th-audit-voter" class="py-2.5 px-3.5">Voter</th>
+                <th id="th-audit-nominee" class="py-2.5 px-3.5">Nominee</th>
+                <th id="th-audit-status" class="py-2.5 px-3.5">Status</th>
+                <th id="th-audit-detail" class="py-2.5 px-3.5">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody" class="divide-y divide-pink-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="admin-modal" class="hidden fixed inset-0 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <form onsubmit="handleAdminLoginSubmit(event)" class="gala-card rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <h3 id="modal-admin-title" class="text-lg font-extrabold text-fuchsia-700">Admin Login</h3>
+      <div class="flex gap-2">
+        <input id="admin-pin-input" type="password" autocomplete="off" placeholder="รหัสผู้ดูแลระบบ" class="flex-1 rounded-xl gala-input px-3.5 py-2.5 text-sm" />
+        <button type="button" onclick="toggleAdminPasswordVisibility()" class="px-3 rounded-xl bg-pink-50 border-2 border-pink-200">👁️</button>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="modal-admin-cancel" type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">ยกเลิก</button>
+        <button id="modal-admin-submit" type="submit" class="px-4 py-2 rounded-xl text-sm font-bold gala-btn-gold">เข้าสู่ระบบ</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="gala-card rounded-3xl p-6 w-full max-w-sm space-y-4">
+      <h3 id="modal-reset-title" class="text-lg font-extrabold text-rose-600">ยืนยันล้างข้อมูลทั้งหมด?</h3>
+      <p id="modal-reset-desc" class="text-sm text-slate-600">ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง</p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-reset-cancel" type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">ยกเลิก</button>
+        <button id="modal-reset-confirm" type="button" onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-500 text-white">ยืนยันล้าง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxak7SsRZxeVnXYm86Y2ny1BGb7q6QqezvLwFEug8Mu9SDVcEqvo6X2wKj78r8UWZ9z/exec';
+    const ADMIN_PASS = 'Hr12345';
+    const STORAGE_KEY = 'dream_career_gala_v8_state';
+
+    const DEPARTMENTS_TH = [
+      'ฝ่ายบริหาร', 'สุขศึกษาและพลศึกษา', 'ภาษาไทย',
+      'วิทยาศาสตร์และเทคโนโลยี (วิทย์)', 'วิทยาศาสตร์และเทคโนโลยี(คอม)',
+      'คณิตศาสตร์', 'ภาษาต่างประเทศ', 'ศิลปศึกษา ดนตรี นาฏศิลป์',
+      'สังคมศึกษา ศาสนาและวัฒนธรรม', 'การงานอาชีพ',
+      'กิจกรรมพัฒนาผู้เรียน (แนะแนว)',
+      'เจ้าหน้าที่ อัตราจ้าง ลูกจ้างชั่วคราว และครูช่วยสอน',
+      'ลูกจ้างประจำ', 'แม่บ้าน', 'Foreign Teacher',
+    ];
+
+    const DEPARTMENTS_EN = [
+      'Administration', 'Health & Physical Education', 'Thai Language',
+      'Science & Technology (Science)', 'Science & Technology (Computing)',
+      'Mathematics', 'Foreign Languages', 'Arts, Music & Performing Arts',
+      'Social Studies, Religion & Culture', 'Occupations & Technology',
+      'Student Development (Guidance)',
+      'Staff, Contract Employees & Teaching Assistants',
+      'Permanent Employees', 'Housekeeping', 'Foreign Teacher',
+    ];
+
+    const I18N = {
+      th: {
+        ribbon: '🎉 NEW YEAR GALA · 2027 ✨',
+        title: 'Dream Career Gala · งานเลี้ยงปีใหม่ 2027',
+        subtitle: 'ระบบโหวตชุดธีม "อาชีพในฝัน" — ลงชื่อด้วยรหัสอัตโนมัติ เลือกกลุ่มสาระฯ แล้วโหวตผู้ที่ชอบ 1 คน (ห้ามโหวตตัวเอง)',
+        adminLogin: 'Admin Login', adminLock: 'Admin Lock',
+        checkinLbl: 'ลงชื่อ', votingLbl: 'โหวต', resultsLbl: 'ประกาศผล',
+        open: 'เปิด', closed: 'ปิด',
+        kpiUsers: 'ลงชื่อแล้ว (Users)', kpiVotes: 'โหวตทั้งหมด (Votes)',
+        kpiValid: 'ผ่านกติกา (Valid)', kpiInvalid: 'ถูกตัดสิทธิ์ (Invalid)',
+        tabCheckIn: '1. ลงชื่อเข้างาน', tabVote: '2. โหวตชุด',
+        tabResults: '3. ประกาศผล 1–3', tabAdmin: '4. ทีมงาน / ตาราง',
+        selectDept: '-- เลือกกลุ่มสาระฯ / กลุ่มงาน --',
+        selectVoterDeptFirst: '-- เลือกกลุ่มสาระฯ ก่อน --',
+        selectVoter: '-- เลือกผู้โหวต --',
+        selectNominee: '-- เลือกผู้ถูกโหวต --', peopleSuffix: 'คน',
+        votedBadge: 'โหวตแล้ว', notVotedYet: 'ยังไม่ได้ใช้สิทธิ์โหวต',
+        lockedTitle: 'สงวนสิทธิ์สำหรับผู้ดูแลระบบ',
+        lockedDesc: 'กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ',
+        checkinHeading: 'ลงชื่อเข้างาน', seedDemo: 'เติมข้อมูลตัวอย่าง', resetData: 'รีเซ็ตข้อมูล',
+        phNameTh: 'ชื่อ-นามสกุล (ไทย)', phNameEn: 'Name (English)', phCostume: 'ชุดอาชีพในฝัน',
+        submitCheckIn: 'ยืนยันลงชื่อ', usersHeading: 'รายชื่อผู้ลงชื่อ',
+        thId: 'ID', thName: 'ชื่อ-นามสกุล', thNameShort: 'ชื่อ', thEn: 'Name (EN)',
+        thDept: 'กลุ่มสาระฯ', thCostume: 'ชุด', thStatus: 'สถานะ', thScore: 'คะแนน',
+        noAttendees: 'ยังไม่มีผู้ลงชื่อ',
+        voteClosed: 'ขณะนี้อยู่นอกเวลาโหวต — ช่องกรอกโหวตจะแสดงเมื่อเปิดโหวต', voteHeading: 'โหวตชุดธีม "อาชีพในฝัน"',
+        lblVoterDept: '1. เลือกกลุ่มสาระฯ ของผู้โหวต',
+        lblVoter: '2. เลือกรายชื่อตนเอง (ผู้โหวต)',
+        lblNomineeDept: '3. กรองกลุ่มสาระฯ ผู้ถูกโหวต',
+        lblNominee: '4. เลือกผู้ถูกโหวต',
+        lblReason: 'เหตุผล (ไม่บังคับ)', phReason: 'เช่น แต่งกายสร้างสรรค์มาก', submitVote: 'ส่งคะแนนโหวต',
+        resultsHeading: 'ประกาศผล 1–3', resultsLocked: 'ยังไม่เปิดประกาศผล',
+        peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
+        tieModeAll: '🤝 เสมอ: โชว์ทุกคนใน 1–3', tieModeStrict: '📌 เสมอ: จำกัด 3 ช่อง',
+        tieBadge: 'เสมอกัน',
+        tieAlertPrefix: '⚠️ มีคะแนนเสมอกันในอันดับ 1–3:',
+        simSelf: 'จำลองโหวตตัวเอง', simDup: 'จำลองโหวตซ้ำ',
+        auditHeading: 'Audit Log', filterAll: 'ทั้งหมด', filterValid: 'ผ่าน', filterSelf: 'โหวตตัวเอง', filterDup: 'ซ้ำ',
+        thVoter: 'ผู้โหวต', thNominee: 'ผู้ถูกโหวต', thDetail: 'รายละเอียด', noVotes: 'ยังไม่มีคะแนนโหวต',
+        modalAdminTitle: 'Admin Login', phAdminPin: 'รหัสผู้ดูแลระบบ', cancel: 'ยกเลิก', loginSubmit: 'เข้าสู่ระบบ',
+        modalResetTitle: 'ยืนยันล้างข้อมูลทั้งหมด?', modalResetDesc: 'ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง', confirmReset: 'ยืนยันล้าง',
+      },
+      en: {
+        ribbon: '🎉 NEW YEAR GALA · 2027 ✨',
+        title: 'Dream Career Gala · New Year Party 2027',
+        subtitle: 'Dream Career costume voting — auto ID, department check, and 1 valid vote per attendee.',
+        adminLogin: 'Admin Login', adminLock: 'Admin Lock',
+        checkinLbl: 'Check-in', votingLbl: 'Voting', resultsLbl: 'Results',
+        open: 'OPEN', closed: 'CLOSED',
+        kpiUsers: 'Registered Users', kpiVotes: 'Total Votes',
+        kpiValid: 'Valid Votes', kpiInvalid: 'Invalid Votes',
+        tabCheckIn: '1. Check-in', tabVote: '2. Vote',
+        tabResults: '3. Top 3 Results', tabAdmin: '4. Admin / Tables',
+        selectDept: '-- Select Department --',
+        selectVoterDeptFirst: '-- Select Voter Department First --',
+        selectVoter: '-- Select Voter --',
+        selectNominee: '-- Select Nominee --', peopleSuffix: 'users',
+        votedBadge: 'Voted', notVotedYet: 'Not voted yet',
+        lockedTitle: 'Administrator Access Required',
+        lockedDesc: 'Please sign in as Admin to view results and management tables.',
+        checkinHeading: 'Attendee Check-in', seedDemo: 'Seed Demo Data', resetData: 'Reset Data',
+        phNameTh: 'Full Name (Thai)', phNameEn: 'Name (English)', phCostume: 'Dream Career Costume',
+        submitCheckIn: 'Confirm Check-in', usersHeading: 'Checked-in Attendees',
+        thId: 'ID', thName: 'Full Name', thNameShort: 'Name', thEn: 'Name (EN)',
+        thDept: 'Department', thCostume: 'Costume', thStatus: 'Status', thScore: 'Score',
+        noAttendees: 'No attendees',
+        voteClosed: 'Voting is currently closed — vote fields appear only when voting is open.', voteHeading: 'Dream Career Costume Vote',
+        lblVoterDept: '1. Select Voter Department',
+        lblVoter: '2. Select Your Name (Voter)',
+        lblNomineeDept: '3. Filter Nominee Department',
+        lblNominee: '4. Select Nominee',
+        lblReason: 'Reason (optional)', phReason: 'e.g., Creative costume', submitVote: 'Submit Vote',
+        resultsHeading: 'Top 3 Results', resultsLocked: 'Results are not published yet.',
+        peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
+        tieModeAll: '🤝 Tie: Show All in Top 3', tieModeStrict: '📌 Tie: Strict 3 Slots',
+        tieBadge: 'TIE',
+        tieAlertPrefix: '⚠️ Tied scores in Top 3:',
+        simSelf: 'Simulate Self Vote', simDup: 'Simulate Duplicate Vote',
+        auditHeading: 'Audit Log', filterAll: 'All', filterValid: 'Valid', filterSelf: 'Self', filterDup: 'Duplicate',
+        thVoter: 'Voter', thNominee: 'Nominee', thDetail: 'Detail', noVotes: 'No votes',
+        modalAdminTitle: 'Admin Login', phAdminPin: 'Admin password', cancel: 'Cancel', loginSubmit: 'Sign In',
+        modalResetTitle: 'Reset all data?', modalResetDesc: 'All check-ins and votes in Google Sheet will be cleared.', confirmReset: 'Confirm Reset',
+      },
+    };
+
+    const state = {
+      lang: 'th', activeTab: 'checkin', isAdmin: false, hostPeek: false, tieMode: 'all', auditFilter: 'all',
+      settings: { CheckIn_Open: true, Voting_Open: false, Results_Open: false },
+      users: [], votes: [], audit: [], leaderboard: [], top3: [],
+      stats: { usersCount: 0, votesCount: 0, validCount: 0, invalidCount: 0 },
+    };
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[m]));
+    }
+    function looksLikeEmail(v) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
+    }
+    function formatDepartmentLabel(dept) {
+      if (!dept) return '';
+      if (state.lang !== 'en') return dept;
+      const idxTh = DEPARTMENTS_TH.indexOf(dept);
+      return idxTh !== -1 ? DEPARTMENTS_EN[idxTh] : dept;
+    }
+    function normalizeUser(u) {
+      const id = String(u.User_ID || u.id || '').trim();
+      const nameTh = String(u.Name_TH || u.Name || u.name || '').trim();
+      const nameEn = String(u.Name_EN || u.nameEn || '').trim();
+      const dept = String(u.Department || u.dept || '').trim();
+      const costume = String(u.Costume || u.Costume_Title || u.costume || '').trim();
+      return { User_ID: id, Name: nameTh, Name_TH: nameTh, Name_EN: nameEn, Department: dept, Costume: costume, Costume_Title: costume };
+    }
+
+    function buildRankedLeaderboard(rows = []) {
+      const sorted = [...rows].sort((a, b) => (Number(b.Score ?? 0) - Number(a.Score ?? 0)) || String(a.User_ID || '').localeCompare(String(b.User_ID || '')));
+      const scoreCounts = new Map();
+      sorted.forEach((r) => {
+        const s = Number(r.Score ?? 0);
+        scoreCounts.set(s, (scoreCounts.get(s) || 0) + 1);
+      });
+      let rank = 0;
+      let prevScore = null;
+      return sorted.map((r, idx) => {
+        const s = Number(r.Score ?? 0);
+        if (idx === 0 || s !== prevScore) {
+          rank = idx + 1;
+          prevScore = s;
+        }
+        return { ...r, Score: s, Rank: rank, TieCount: scoreCounts.get(s) || 1, IsTie: (scoreCounts.get(s) || 1) > 1 };
+      });
+    }
+
+    function getPodiumRows(rankedRows) {
+      if (state.tieMode === 'strict') return rankedRows.slice(0, 3);
+      const top3Ranks = rankedRows.filter((r) => r.Rank <= 3);
+      return top3Ranks.length ? top3Ranks : rankedRows.slice(0, 3);
+    }
+
+    function loadState() {
+      state.lang = 'th';
+      document.documentElement.lang = 'th';
+      try {
+        localStorage.removeItem('dream_career_gala_lang');
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.tieMode === 'strict' || p.tieMode === 'all') state.tieMode = p.tieMode;
+        if (p.settings) state.settings = { ...state.settings, ...p.settings };
+        if (Array.isArray(p.users)) state.users = p.users.map(normalizeUser);
+        if (Array.isArray(p.votes)) state.votes = p.votes;
+        if (Array.isArray(p.leaderboard)) state.leaderboard = p.leaderboard;
+        if (Array.isArray(p.top3)) state.top3 = p.top3;
+        if (p.stats) state.stats = { ...state.stats, ...p.stats };
+      } catch (_) {}
+    }
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tieMode: state.tieMode, settings: state.settings, users: state.users,
+          votes: state.votes, leaderboard: state.leaderboard, top3: state.top3, stats: state.stats,
+        }));
+      } catch (_) {}
+    }
+    function showMessage(title, text, kind = 'info') {
+      const el = document.getElementById('message-banner');
+      const iconMap = { ok: '✅', err: '⚠️', info: '✨' };
+      el.classList.remove('hidden', 'border-emerald-400', 'border-rose-400', 'border-amber-400');
+      el.classList.add(kind === 'ok' ? 'border-emerald-400' : kind === 'err' ? 'border-rose-400' : 'border-amber-400');
+      document.getElementById('message-icon').textContent = iconMap[kind] || '✨';
+      document.getElementById('message-title').textContent = title;
+      document.getElementById('message-text').textContent = text;
+    }
+    function hideMessage() { document.getElementById('message-banner').classList.add('hidden'); }
+    function withAdminAuth(payload = {}) {
+      const needsAdmin = payload.action === 'setSetting' || payload.action === 'resetAll' || state.isAdmin;
+      const pass = String(payload.adminPassword || payload.adminPass || (needsAdmin ? ADMIN_PASS : '')).trim();
+      return pass ? { ...payload, adminPass: pass, adminPassword: pass } : payload;
+    }
+    async function postToApi(payload = {}) {
+      const res = await fetch(API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(withAdminAuth(payload)),
+      });
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (_) { return { ok: false, error: 'Invalid JSON response from Apps Script' }; }
+    }
+    function computeLocalAuditAndLeaderboard() {
+      const seen = new Set();
+      const sorted = [...state.votes].sort((a, b) => new Date(a.Timestamp || 0) - new Date(b.Timestamp || 0));
+      state.audit = sorted.map((v) => {
+        let valid = true, reasonInvalid = '';
+        if (v.Voter_ID === v.Nominee_ID) { valid = false; reasonInvalid = 'self'; }
+        else if (seen.has(v.Voter_ID)) { valid = false; reasonInvalid = 'duplicate'; }
+        else { seen.add(v.Voter_ID); }
+        return { ...v, valid, reasonInvalid };
+      });
+      const scoreMap = new Map();
+      state.users.forEach((u) => scoreMap.set(u.User_ID, 0));
+      state.audit.forEach((v) => { if (v.valid && scoreMap.has(v.Nominee_ID)) scoreMap.set(v.Nominee_ID, (scoreMap.get(v.Nominee_ID) || 0) + 1); });
+      state.leaderboard = buildRankedLeaderboard(state.users.map((u) => ({ ...u, Score: scoreMap.get(u.User_ID) || 0 })));
+      state.top3 = getPodiumRows(state.leaderboard);
+      state.stats = {
+        usersCount: state.users.length, votesCount: state.votes.length,
+        validCount: state.audit.filter((x) => x.valid).length, invalidCount: state.audit.filter((x) => !x.valid).length,
+      };
+    }
+    async function syncFromServer(silent = false) {
+      try {
+        const sep = API_URL.includes('?') ? '&' : '?';
+        const adminQuery = state.isAdmin ? `&adminPassword=${encodeURIComponent(ADMIN_PASS)}&adminPass=${encodeURIComponent(ADMIN_PASS)}` : '';
+        const res = await fetch(`${API_URL}${sep}action=bootstrap&_t=${Date.now()}${adminQuery}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data || data.ok === false) throw new Error((data && data.error) || 'Sync failed');
+        if (data.settings) state.settings = { ...state.settings, ...data.settings };
+        if (Array.isArray(data.users)) state.users = data.users.map(normalizeUser);
+        if (state.isAdmin && Array.isArray(data.votes)) state.votes = data.votes;
+        if (Array.isArray(data.audit)) state.audit = data.audit;
+        if (Array.isArray(data.leaderboard)) state.leaderboard = buildRankedLeaderboard(data.leaderboard);
+        if (Array.isArray(data.top3)) state.top3 = data.top3;
+        if (data.stats) state.stats = { ...state.stats, ...data.stats };
+        if (!state.audit.length && state.votes.length) computeLocalAuditAndLeaderboard();
+        saveState(); renderAll();
+      } catch (err) {
+        if (!silent) showMessage('Sync Warning', err.message || String(err), 'err');
+      }
+    }
+    function setLanguage(lang) { state.lang = lang === 'en' ? 'en' : 'th'; document.documentElement.lang = state.lang; renderAll(); }
+    function toggleTieMode() {
+      state.tieMode = state.tieMode === 'all' ? 'strict' : 'all';
+      saveState();
+      renderAll();
+    }
+    function populateDepartmentSelects() {
+      const t = I18N[state.lang] || I18N.th;
+      const deptsFromUsers = [...new Set(state.users.map((u) => u.Department).filter(Boolean))];
+      const mergedDepts = [...new Set([...DEPARTMENTS_TH, ...deptsFromUsers])];
+
+      const deptSel = document.getElementById('user-department');
+      const curDept = deptSel.value;
+      deptSel.innerHTML = `<option value="">${t.selectDept}</option>` +
+        mergedDepts.map((d) => `<option value="${esc(d)}">${esc(formatDepartmentLabel(d))}</option>`).join('');
+      if (curDept) deptSel.value = curDept;
+
+      const voterDeptSel = document.getElementById('voter-dept-select');
+      const curVoterDept = voterDeptSel.value;
+      voterDeptSel.innerHTML = `<option value="">${t.selectVoterDeptFirst}</option>` +
+        mergedDepts.map((d) => `<option value="${esc(d)}">${esc(formatDepartmentLabel(d))}</option>`).join('');
+      if (curVoterDept) voterDeptSel.value = curVoterDept;
+
+      const nomDeptSel = document.getElementById('nominee-dept-select');
+      const curNomDept = nomDeptSel.value;
+      nomDeptSel.innerHTML = `<option value="">${t.selectDept}</option>` +
+        mergedDepts.map((d) => `<option value="${esc(d)}">${esc(formatDepartmentLabel(d))}</option>`).join('');
+      if (curNomDept) nomDeptSel.value = curNomDept;
+    }
+    function setBadgeStyle(id, label, isOpen, t) {
+      const el = document.getElementById(id);
+      const dot = el.querySelector('span:first-child');
+      const txt = el.querySelector('span:last-child');
+      txt.textContent = `${label}: ${isOpen ? t.open : t.closed}`;
+      el.className = isOpen
+        ? 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-2 bg-emerald-100 border-emerald-400 text-emerald-800 shadow-sm'
+        : 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border-2 flex items-center gap-2 bg-rose-100 border-rose-300 text-rose-800 shadow-sm';
+      if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`;
+    }
+    function switchTab(tab) {
+      if ((tab === 'results' || tab === 'admin') && !state.isAdmin) {
+        state.activeTab = 'checkin';
+        renderAll();
+        openAdminModal();
+        return;
+      }
+      state.activeTab = tab;
+      renderAll();
+    }
+    function handleAdminAuthClick() {
+      if (state.isAdmin) {
+        state.isAdmin = false; state.hostPeek = false;
+        if (state.activeTab === 'results' || state.activeTab === 'admin') state.activeTab = 'checkin';
+        renderAll(); showMessage('Admin Locked', 'ล็อกระบบผู้ดูแลระบบเรียบร้อยแล้ว', 'info'); return;
+      }
+      openAdminModal();
+    }
+    function openAdminModal() {
+      const input = document.getElementById('admin-pin-input');
+      input.type = 'password'; input.value = '';
+      document.getElementById('admin-modal').classList.remove('hidden');
+      setTimeout(() => { input.value = ''; input.focus(); }, 10);
+    }
+    function closeAdminModal() { document.getElementById('admin-pin-input').value = ''; document.getElementById('admin-modal').classList.add('hidden'); }
+    function toggleAdminPasswordVisibility() { const input = document.getElementById('admin-pin-input'); input.type = input.type === 'password' ? 'text' : 'password'; }
+    async function handleAdminLoginSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-pin-input');
+      const pin = input.value.trim(); input.value = '';
+      if (pin !== ADMIN_PASS) return showMessage('Admin Login Failed', 'Invalid admin password.', 'err');
+      state.isAdmin = true; closeAdminModal();
+      if (state.activeTab !== 'results' && state.activeTab !== 'admin') state.activeTab = 'admin';
+      renderAll(); await syncFromServer(false);
+      showMessage('Admin Unlocked', 'เข้าสู่ระบบผู้ดูแลระบบสำเร็จ', 'ok');
+    }
+    function openResetModal() { if (!state.isAdmin) return openAdminModal(); document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    async function confirmResetDemo() {
+      if (!state.isAdmin) return openAdminModal();
+      closeResetModal();
+      const res = await postToApi({ action: 'resetAll', adminPass: ADMIN_PASS, adminPassword: ADMIN_PASS });
+      if (!res || res.ok === false) return showMessage('Reset Failed', (res && res.error) || 'Error', 'err');
+      state.users = []; state.votes = []; state.audit = []; state.leaderboard = []; state.top3 = [];
+      state.stats = { usersCount: 0, votesCount: 0, validCount: 0, invalidCount: 0 };
+      saveState(); renderAll(); showMessage('Reset Complete', 'ล้างข้อมูลเรียบร้อยแล้ว', 'ok');
+    }
+    async function seedDemoData() {
+      if (!state.isAdmin) return openAdminModal();
+      const samples = [
+        { nameTh: 'เมย์ สุขใจ', nameEn: 'May Sukjai', dept: DEPARTMENTS_TH[2], costume: 'คุณหมอ' },
+        { nameTh: 'นิก ก้าวหน้า', nameEn: 'Nick Kaona', dept: DEPARTMENTS_TH[5], costume: 'นักบินอวกาศ' },
+        { nameTh: 'ฟ้า ใฝ่รู้', nameEn: 'Fah Fairu', dept: DEPARTMENTS_TH[3], costume: 'เชฟมิชลิน' },
+      ];
+      for (const s of samples) {
+        await postToApi({ action: 'checkIn', Name: s.nameTh, Name_TH: s.nameTh, Name_EN: s.nameEn, Department: s.dept, Costume_Title: s.costume, Costume: s.costume, user: { name: s.nameTh, nameEn: s.nameEn, dept: s.dept, costume: s.costume } });
+      }
+      await syncFromServer(false); showMessage('Demo Seeded', 'เติมข้อมูลตัวอย่างเรียบร้อยแล้ว', 'ok');
+    }
+    async function handleCheckIn(e) {
+      e.preventDefault();
+      const nameTh = document.getElementById('user-name').value.trim();
+      const nameEn = document.getElementById('user-name-en').value.trim();
+      const dept = document.getElementById('user-department').value.trim();
+      const costume = document.getElementById('user-costume').value.trim();
+      const res = await postToApi({ action: 'checkIn', Name: nameTh, Name_TH: nameTh, Name_EN: nameEn, Department: dept, Costume_Title: costume, Costume: costume, user: { name: nameTh, nameEn, dept, costume } });
+      if (!res || res.ok === false) return showMessage('Check-in Failed', (res && res.error) || 'Error', 'err');
+      if (res.user) {
+        const created = normalizeUser(res.user);
+        state.users = state.users.filter((u) => u.User_ID !== created.User_ID).concat(created);
+        state.stats.usersCount = state.users.length; saveState(); renderAll();
+      }
+      e.target.reset(); showMessage('Check-in Success', `ลงชื่อสำเร็จ: ${nameTh}`, 'ok'); await syncFromServer(true);
+    }
+    function renderVoterOptions(preserveValue = '') {
+      const t = I18N[state.lang] || I18N.th;
+      const voterDept = document.getElementById('voter-dept-select').value;
+      const voterSel = document.getElementById('voter-select');
+      const candidates = voterDept ? state.users.filter((u) => u.Department === voterDept) : [];
+      voterSel.disabled = !voterDept;
+      voterSel.innerHTML = `<option value="">${voterDept ? t.selectVoter : t.selectVoterDeptFirst}</option>` +
+        candidates.map((u) => `<option value="${esc(u.User_ID)}">${esc(u.User_ID)} · ${esc(u.Name_TH)} (${esc(formatDepartmentLabel(u.Department))})</option>`).join('');
+      voterSel.value = (preserveValue && candidates.some((u) => u.User_ID === preserveValue)) ? preserveValue : '';
+    }
+    function onVoterDepartmentChange() {
+      renderVoterOptions('');
+      onVoterChange();
+      onNomineeDepartmentChange();
+    }
+    function onVoterChange() {
+      const t = I18N[state.lang] || I18N.th;
+      const voterId = document.getElementById('voter-select').value;
+      const hint = document.getElementById('voter-status-hint');
+      if (!voterId) { hint.textContent = ''; return; }
+      const already = state.audit.some((v) => v.Voter_ID === voterId && v.valid) || state.votes.some((v) => v.Voter_ID === voterId && v.Status !== 'INVALID');
+      hint.textContent = already ? `⚠️ ${voterId} (${t.votedBadge})` : `✓ ${voterId} (${t.notVotedYet})`;
+    }
+    function onNomineeDepartmentChange() {
+      const t = I18N[state.lang] || I18N.th;
+      const dept = document.getElementById('nominee-dept-select').value;
+      const voterId = document.getElementById('voter-select').value;
+      const sel = document.getElementById('nominee-select');
+      const candidates = state.users.filter((u) => (!dept || u.Department === dept) && u.User_ID !== voterId);
+      sel.innerHTML = `<option value="">${t.selectNominee}</option>` + candidates.map((u) => `<option value="${esc(u.User_ID)}">${esc(u.User_ID)} · ${esc(u.Name_TH)} (${esc(u.Costume)})</option>`).join('');
+    }
+    async function handleVoteSubmit(e) {
+      e.preventDefault();
+      if (!state.settings.Voting_Open) return showMessage('Voting Closed', 'ขณะนี้อยู่นอกเวลาโหวต — ช่องกรอกโหวตจะแสดงเมื่อเปิดโหวต', 'err');
+      const voterId = document.getElementById('voter-select').value;
+      const nomineeId = document.getElementById('nominee-select').value;
+      const reason = document.getElementById('vote-reason').value.trim();
+      const res = await postToApi({ action: 'vote', Voter_ID: voterId, Nominee_ID: nomineeId, Reason: reason, vote: { voterId, nomineeId, reason } });
+      if (!res || res.ok === false) return showMessage('Vote Failed', (res && res.error) || 'Error', 'err');
+      e.target.reset(); renderAll(); showMessage('Vote Recorded', 'บันทึกคะแนนโหวตเรียบร้อยแล้ว', 'ok'); await syncFromServer(true);
+    }
+    function simulateSelfVote() {
+      if (state.users.length < 1) return showMessage('No Users', 'กรุณาลงชื่อก่อน', 'err');
+      const u = state.users[0];
+      state.votes.push({ Vote_ID: `SIM-${Date.now()}`, Timestamp: new Date().toISOString(), Voter_ID: u.User_ID, Nominee_ID: u.User_ID, Reason: 'sim-self', Status: 'INVALID', Invalid_Reason: 'self' });
+      computeLocalAuditAndLeaderboard(); renderAll(); showMessage('Simulated Self Vote', `จำลอง ${u.User_ID} โหวตตัวเอง`, 'info');
+    }
+    function simulateDuplicateVote() {
+      if (state.users.length < 2) return showMessage('Need 2 Users', 'กรุณาลงชื่ออย่างน้อย 2 คน', 'err');
+      const v = state.users[0], n = state.users[1];
+      state.votes.push({ Vote_ID: `SIM-${Date.now()}`, Timestamp: new Date().toISOString(), Voter_ID: v.User_ID, Nominee_ID: n.User_ID, Reason: 'sim-dup', Status: 'INVALID', Invalid_Reason: 'duplicate' });
+      computeLocalAuditAndLeaderboard(); renderAll(); showMessage('Simulated Duplicate Vote', `จำลอง ${v.User_ID} โหวตซ้ำ`, 'info');
+    }
+    async function toggleSetting(key) {
+      if (!state.isAdmin) return openAdminModal();
+      const nextVal = !Boolean(state.settings[key]);
+      const res = await postToApi({ action: 'setSetting', key, value: nextVal, adminPass: ADMIN_PASS, adminPassword: ADMIN_PASS });
+      if (!res || res.ok === false) return showMessage('Setting Error', (res && res.error) || 'Error', 'err');
+      state.settings = { ...state.settings, ...(res.settings || { [key]: nextVal }) };
+      saveState(); renderAll(); showMessage('Updated Setting', `${key} = ${nextVal ? 'OPEN' : 'CLOSED'}`, 'ok');
+    }
+    function toggleHostPeek() { state.hostPeek = !state.hostPeek; renderAll(); }
+    function setAuditFilter(f) { state.auditFilter = f; renderAll(); }
+    function exportCSV(type) {
+      const dl = (name, rows) => {
+        const csv = rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+      };
+      if (type === 'users') dl('users.csv', [['User_ID', 'Name_TH', 'Name_EN', 'Department', 'Costume'], ...state.users.map((u) => [u.User_ID, u.Name_TH, u.Name_EN, u.Department, u.Costume])]);
+      else if (type === 'votes') {
+        const src = state.audit.length ? state.audit : state.votes;
+        dl('votes.csv', [['Vote_ID', 'Timestamp', 'Voter_ID', 'Nominee_ID', 'Reason', 'Status', 'Invalid_Reason'], ...src.map((v) => [v.Vote_ID, v.Timestamp, v.Voter_ID, v.Nominee_ID, v.Reason, v.Status || (v.valid === false ? 'INVALID' : 'VALID'), v.reasonInvalid || v.Invalid_Reason || ''])]);
+      } else {
+        const ranked = buildRankedLeaderboard(state.leaderboard);
+        const podiumRows = getPodiumRows(ranked);
+        dl('top3_2027.csv', [['Rank', 'Tie', 'User_ID', 'Name_TH', 'Department', 'Costume', 'Score'], ...podiumRows.map((r) => [r.Rank, r.IsTie ? 'TIE' : '', r.User_ID, r.Name_TH, r.Department, r.Costume, r.Score ?? 0])]);
+      }
+    }
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dream-career-gala-2027.json'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      if (!state.isAdmin && (state.activeTab === 'results' || state.activeTab === 'admin')) {
+        state.activeTab = 'checkin';
+      }
+
+      const t = I18N[state.lang] || I18N.th;
+      document.getElementById('lang-btn-th').className = state.lang === 'th' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold gala-btn-gold' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-fuchsia-700';
+      document.getElementById('lang-btn-en').className = state.lang === 'en' ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold gala-btn-gold' : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-fuchsia-700';
+      document.getElementById('gala-ribbon-badge').textContent = t.ribbon;
+      document.getElementById('app-title').textContent = t.title;
+      document.getElementById('app-subtitle').textContent = t.subtitle;
+      document.getElementById('admin-auth-label').textContent = state.isAdmin ? t.adminLock : t.adminLogin;
+      document.getElementById('admin-auth-icon').textContent = state.isAdmin ? '🔓' : '🔐';
+      document.getElementById('btn-admin-auth').className = state.isAdmin
+        ? 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-2 bg-emerald-100 border-emerald-400 text-emerald-800'
+        : 'px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-2 gala-pill-festive';
+      setBadgeStyle('badge-checkin', t.checkinLbl, Boolean(state.settings.CheckIn_Open), t);
+      setBadgeStyle('badge-voting', t.votingLbl, Boolean(state.settings.Voting_Open), t);
+      setBadgeStyle('badge-results', t.resultsLbl, Boolean(state.settings.Results_Open), t);
+      document.getElementById('kpi-users-label').textContent = t.kpiUsers;
+      document.getElementById('kpi-votes-label').textContent = t.kpiVotes;
+      document.getElementById('kpi-valid-label').textContent = t.kpiValid;
+      document.getElementById('kpi-invalid-label').textContent = t.kpiInvalid;
+      document.getElementById('stat-users').textContent = state.stats.usersCount ?? state.users.length;
+      document.getElementById('stat-votes').textContent = state.stats.votesCount ?? state.votes.length;
+      document.getElementById('stat-valid').textContent = state.stats.validCount ?? 0;
+      document.getElementById('stat-invalid').textContent = state.stats.invalidCount ?? 0;
+      document.getElementById('tab-label-checkin').textContent = t.tabCheckIn;
+      document.getElementById('tab-label-vote').textContent = t.tabVote;
+      document.getElementById('tab-label-results').textContent = t.tabResults;
+      document.getElementById('tab-label-admin').textContent = t.tabAdmin;
+
+      document.getElementById('locked-title').textContent = t.lockedTitle;
+      document.getElementById('locked-desc').textContent = t.lockedDesc;
+      document.getElementById('locked-login-btn').textContent = t.adminLogin;
+      document.getElementById('checkin-heading').textContent = t.checkinHeading;
+      document.getElementById('btn-seed-demo').textContent = t.seedDemo;
+      document.getElementById('btn-open-reset').textContent = t.resetData;
+      document.getElementById('user-name').placeholder = t.phNameTh;
+      document.getElementById('user-name-en').placeholder = t.phNameEn;
+      document.getElementById('user-costume').placeholder = t.phCostume;
+      document.getElementById('btn-submit-checkin').textContent = t.submitCheckIn;
+      document.getElementById('users-heading').textContent = t.usersHeading;
+      document.getElementById('th-users-id').textContent = t.thId;
+      document.getElementById('th-users-name').textContent = t.thName;
+      document.getElementById('th-users-en').textContent = t.thEn;
+      document.getElementById('th-users-dept').textContent = t.thDept;
+      document.getElementById('th-users-costume').textContent = t.thCostume;
+      document.getElementById('th-users-status').textContent = t.thStatus;
+
+      const isVotingOpen = Boolean(state.settings.Voting_Open);
+      document.getElementById('vote-closed-banner').textContent = t.voteClosed;
+      document.getElementById('vote-closed-banner').classList.toggle('hidden', isVotingOpen);
+      document.getElementById('vote-form-wrap').classList.toggle('hidden', !isVotingOpen);
+
+      document.getElementById('vote-heading').textContent = t.voteHeading;
+      document.getElementById('lbl-voter-dept').textContent = t.lblVoterDept;
+      document.getElementById('lbl-voter').textContent = t.lblVoter;
+      document.getElementById('lbl-nominee-dept').textContent = t.lblNomineeDept;
+      document.getElementById('lbl-nominee').textContent = t.lblNominee;
+      document.getElementById('lbl-reason').textContent = t.lblReason;
+      document.getElementById('vote-reason').placeholder = t.phReason;
+      document.getElementById('btn-submit-vote').textContent = t.submitVote;
+
+      document.getElementById('results-heading').textContent = t.resultsHeading;
+      document.getElementById('results-locked-card').textContent = t.resultsLocked;
+      document.getElementById('th-lb-id').textContent = t.thId;
+      document.getElementById('th-lb-name').textContent = t.thNameShort;
+      document.getElementById('th-lb-en').textContent = t.thEn;
+      document.getElementById('th-lb-dept').textContent = t.thDept;
+      document.getElementById('th-lb-costume').textContent = t.thCostume;
+      document.getElementById('th-lb-score').textContent = t.thScore;
+
+      document.getElementById('btn-sim-self').textContent = t.simSelf;
+      document.getElementById('btn-sim-dup').textContent = t.simDup;
+      document.getElementById('audit-heading').textContent = t.auditHeading;
+      document.querySelector('[data-filter="all"]').textContent = t.filterAll;
+      document.querySelector('[data-filter="valid"]').textContent = t.filterValid;
+      document.querySelector('[data-filter="self"]').textContent = t.filterSelf;
+      document.querySelector('[data-filter="duplicate"]').textContent = t.filterDup;
+      document.getElementById('th-audit-voter').textContent = t.thVoter;
+      document.getElementById('th-audit-nominee').textContent = t.thNominee;
+      document.getElementById('th-audit-status').textContent = t.thStatus;
+      document.getElementById('th-audit-detail').textContent = t.thDetail;
+
+      document.getElementById('modal-admin-title').textContent = t.modalAdminTitle;
+      document.getElementById('admin-pin-input').placeholder = t.phAdminPin;
+      document.getElementById('modal-admin-cancel').textContent = t.cancel;
+      document.getElementById('modal-admin-submit').textContent = t.loginSubmit;
+      document.getElementById('modal-reset-title').textContent = t.modalResetTitle;
+      document.getElementById('modal-reset-desc').textContent = t.modalResetDesc;
+      document.getElementById('modal-reset-cancel').textContent = t.cancel;
+      document.getElementById('modal-reset-confirm').textContent = t.confirmReset;
+
+      const nav = document.getElementById('main-nav');
+      const resultsTab = document.querySelector('[data-tab="results"]');
+      const adminTab = document.querySelector('[data-tab="admin"]');
+      resultsTab.classList.toggle('hidden', !state.isAdmin);
+      adminTab.classList.toggle('hidden', !state.isAdmin);
+      resultsTab.style.display = state.isAdmin ? '' : 'none';
+      adminTab.style.display = state.isAdmin ? '' : 'none';
+      nav.className = state.isAdmin ? 'gala-card rounded-2xl p-2 mb-6 grid grid-cols-2 lg:grid-cols-4 gap-2' : 'gala-card rounded-2xl p-2 mb-6 grid grid-cols-2 gap-2';
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'tab-btn p-3 rounded-xl font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2 gala-btn-gold'
+          : 'tab-btn p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 bg-pink-50/80 text-indigo-950 border-2 border-pink-200 hover:border-cyan-400';
+      });
+
+      document.getElementById('admin-checkin-tools')?.classList.toggle('hidden', !state.isAdmin);
+
+      const needsAdmin = (state.activeTab === 'results' || state.activeTab === 'admin') && !state.isAdmin;
+      document.getElementById('admin-locked-panel').classList.toggle('hidden', !needsAdmin);
+      document.getElementById('panel-checkin').classList.toggle('hidden', needsAdmin || state.activeTab !== 'checkin');
+      document.getElementById('panel-vote').classList.toggle('hidden', needsAdmin || state.activeTab !== 'vote');
+      document.getElementById('panel-results').classList.toggle('hidden', !state.isAdmin || state.activeTab !== 'results');
+      document.getElementById('panel-admin').classList.toggle('hidden', !state.isAdmin || state.activeTab !== 'admin');
+
+      const prevVoterId = document.getElementById('voter-select').value;
+      populateDepartmentSelects();
+      renderVoterOptions(prevVoterId);
+
+      document.getElementById('users-count-pill').textContent = `${state.users.length} ${t.peopleSuffix}`;
+      document.getElementById('users-tbody').innerHTML = state.users.length
+        ? state.users.map((u) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-3.5 font-mono font-bold text-fuchsia-700">${esc(u.User_ID)}</td><td class="py-2.5 px-3.5 font-bold text-slate-900">${esc(u.Name_TH)}</td><td class="py-2.5 px-3.5 text-cyan-700 font-medium">${esc(looksLikeEmail(u.Name_EN) ? '-' : (u.Name_EN || '-'))}</td><td class="py-2.5 px-3.5 text-slate-700">${esc(formatDepartmentLabel(u.Department))}</td><td class="py-2.5 px-3.5 text-pink-700 font-semibold">${esc(u.Costume)}</td><td class="py-2.5 px-3.5 text-center text-slate-400">—</td></tr>`).join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-500">${esc(t.noAttendees)}</td></tr>`;
+
+      onVoterChange(); onNomineeDepartmentChange();
+
+      const canShowResults = state.isAdmin && (Boolean(state.settings.Results_Open) || state.hostPeek);
+      document.getElementById('results-locked-card').classList.toggle('hidden', canShowResults);
+      document.getElementById('results-content').classList.toggle('hidden', !canShowResults);
+      document.getElementById('btn-tie-mode').textContent = state.tieMode === 'all' ? t.tieModeAll : t.tieModeStrict;
+      document.getElementById('btn-toggle-results').textContent = `Results_Open: ${state.settings.Results_Open ? 'ON' : 'OFF'}`;
+      document.getElementById('btn-toggle-peek').textContent = state.hostPeek ? t.peekHide : t.peekShow;
+
+      const rankedBoard = buildRankedLeaderboard(state.leaderboard);
+      const podiumRows = getPodiumRows(rankedBoard);
+      const tiedRanks = [...new Set(podiumRows.filter((r) => r.IsTie && r.Rank <= 3).map((r) => r.Rank))];
+      const tieAlert = document.getElementById('tie-alert-banner');
+      if (canShowResults && tiedRanks.length) {
+        const summary = tiedRanks.map((rk) => {
+          const group = rankedBoard.filter((x) => x.Rank === rk);
+          const names = group.map((x) => `${x.Name || x.Name_TH} (${x.Score})`).join(', ');
+          return `#${rk}: ${names}`;
+        }).join(' · ');
+        tieAlert.textContent = `${t.tieAlertPrefix} ${summary}`;
+        tieAlert.classList.remove('hidden');
+      } else {
+        tieAlert.classList.add('hidden');
+      }
+
+      const podiumStyleByRank = { 1: 'podium-gold', 2: 'podium-silver', 3: 'podium-bronze' };
+      const medalByRank = { 1: '👑 #1', 2: '🥈 #2', 3: '🥉 #3' };
+      document.getElementById('podium-grid').innerHTML = podiumRows.map((r) => `
+        <div class="rounded-3xl p-5 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)] ${podiumStyleByRank[r.Rank] || 'gala-card'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider">${medalByRank[r.Rank] || `Rank #${r.Rank}`}</span>
+            ${r.IsTie ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/85 text-fuchsia-800 border border-fuchsia-300">${esc(t.tieBadge)} (${r.TieCount})</span>` : ''}
+          </div>
+          <div class="font-gala text-xl font-extrabold mt-1">${esc(r.Name || r.Name_TH || '')}</div>
+          <div class="text-xs opacity-85 mt-0.5">${esc(formatDepartmentLabel(r.Department || ''))} · ${esc(r.Costume_Title || r.Costume || '')}</div>
+          <div class="text-3xl font-extrabold mt-3 tabular-nums">${r.Score ?? 0}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('leaderboard-tbody').innerHTML = rankedBoard.map((r) => `
+        <tr class="hover:bg-pink-50/60">
+          <td class="py-2.5 px-4 font-extrabold text-amber-600">${r.Rank} ${r.IsTie ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-900 border border-amber-300">${esc(t.tieBadge)}</span>` : ''}</td>
+          <td class="py-2.5 px-4 font-mono font-bold text-fuchsia-700">${esc(r.User_ID)}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-900">${esc(r.Name || r.Name_TH || '')}</td>
+          <td class="py-2.5 px-4 text-cyan-700">${esc(looksLikeEmail(r.Name_EN) ? '-' : (r.Name_EN || '-'))}</td>
+          <td class="py-2.5 px-4 text-slate-700">${esc(formatDepartmentLabel(r.Department || ''))}</td>
+          <td class="py-2.5 px-4 text-pink-700 font-semibold">${esc(r.Costume_Title || r.Costume || '')}</td>
+          <td class="py-2.5 px-4 text-right font-extrabold text-amber-600">${r.Score ?? 0}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('toggle-checkin').textContent = `CheckIn_Open: ${state.settings.CheckIn_Open ? 'OPEN' : 'CLOSED'}`;
+      document.getElementById('toggle-voting').textContent = `Voting_Open: ${state.settings.Voting_Open ? 'OPEN' : 'CLOSED'}`;
+      document.getElementById('toggle-results').textContent = `Results_Open: ${state.settings.Results_Open ? 'OPEN' : 'CLOSED'}`;
+
+      document.querySelectorAll('.audit-filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === state.auditFilter;
+        btn.className = active ? 'audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border gala-btn-gold' : 'audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border-2 bg-white text-slate-700 border-pink-200';
+      });
+
+      const auditRows = (state.audit.length ? state.audit : state.votes).filter((v) => {
+        if (state.auditFilter === 'valid') return v.valid !== false && v.Status !== 'INVALID';
+        if (state.auditFilter === 'self') return v.reasonInvalid === 'self' || v.Invalid_Reason === 'self';
+        if (state.auditFilter === 'duplicate') return v.reasonInvalid === 'duplicate' || v.Invalid_Reason === 'duplicate';
+        return true;
+      });
+      document.getElementById('audit-tbody').innerHTML = auditRows.length
+        ? auditRows.map((v) => `<tr class="hover:bg-pink-50/60"><td class="py-2.5 px-3.5 font-mono text-fuchsia-700">${esc(v.Vote_ID || '')}</td><td class="py-2.5 px-3.5 text-slate-600">${esc(v.Timestamp || '')}</td><td class="py-2.5 px-3.5 font-semibold">${esc(v.Voter_ID || '')}</td><td class="py-2.5 px-3.5 font-semibold">${esc(v.Nominee_ID || '')}</td><td class="py-2.5 px-3.5 font-extrabold ${v.valid === false || v.Status === 'INVALID' ? 'text-rose-600' : 'text-emerald-600'}">${v.valid === false || v.Status === 'INVALID' ? 'INVALID' : 'VALID'}</td><td class="py-2.5 px-3.5 text-slate-700">${esc(v.reasonInvalid || v.Invalid_Reason || v.Reason || '')}</td></tr>`).join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-500">${esc(t.noVotes)}</td></tr>`;
+    }
+
+    loadState();
+    renderAll();
+    syncFromServer(true);
+    setInterval(() => syncFromServer(true), 12000);
+  </script>
+</body>
+</html>
