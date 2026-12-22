@@ -102,19 +102,19 @@
     <!-- Locked Panel -->
     <section id="admin-locked-panel" class="hidden gala-card rounded-3xl p-8 text-center mb-6">
       <div class="text-3xl mb-2">🔐</div>
-      <h2 class="text-xl font-bold text-amber-200">สงวนสิทธิ์สำหรับผู้ดูแลระบบ</h2>
-      <p class="text-sm text-slate-300 mt-1 mb-4">กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ</p>
-      <button type="button" onclick="openAdminModal()" class="px-5 py-2.5 rounded-xl font-bold gala-btn-gold">Admin Login</button>
+      <h2 id="locked-title" class="text-xl font-bold text-amber-200">สงวนสิทธิ์สำหรับผู้ดูแลระบบ</h2>
+      <p id="locked-desc" class="text-sm text-slate-300 mt-1 mb-4">กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ</p>
+      <button id="locked-login-btn" type="button" onclick="openAdminModal()" class="px-5 py-2.5 rounded-xl font-bold gala-btn-gold">Admin Login</button>
     </section>
 
     <!-- Panel 1: Check-in -->
     <section id="panel-checkin" class="space-y-5">
       <div class="gala-card rounded-3xl p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold text-amber-200">ลงชื่อเข้างาน</h2>
+          <h2 id="checkin-heading" class="text-lg font-bold text-amber-200">ลงชื่อเข้างาน</h2>
           <div id="admin-checkin-tools" class="hidden flex flex-wrap gap-2">
-            <button type="button" onclick="seedDemoData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-300/40 text-amber-200">เติมข้อมูลตัวอย่าง</button>
-            <button type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200">รีเซ็ตข้อมูล</button>
+            <button id="btn-seed-demo" type="button" onclick="seedDemoData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-300/40 text-amber-200">เติมข้อมูลตัวอย่าง</button>
+            <button id="btn-open-reset" type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200">รีเซ็ตข้อมูล</button>
           </div>
         </div>
         <form onsubmit="handleCheckIn(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -123,26 +123,26 @@
           <select id="user-department" required class="rounded-xl bg-slate-950/70 border border-amber-300/25 px-3.5 py-2.5 text-sm"></select>
           <input id="user-costume" required placeholder="ชุดอาชีพในฝัน" class="rounded-xl bg-slate-950/70 border border-amber-300/25 px-3.5 py-2.5 text-sm" />
           <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
-            <button type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold">ยืนยันลงชื่อ</button>
+            <button id="btn-submit-checkin" type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold">ยืนยันลงชื่อ</button>
           </div>
         </form>
       </div>
 
       <div class="gala-card rounded-3xl p-5 sm:p-6">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-amber-200">รายชื่อผู้ลงชื่อ</h3>
+          <h3 id="users-heading" class="font-bold text-amber-200">รายชื่อผู้ลงชื่อ</h3>
           <span id="users-count-pill" class="text-xs px-3 py-1 rounded-full bg-slate-900 border border-amber-300/20">0 คน</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="text-xs text-amber-200/80 border-b border-amber-300/15">
               <tr>
-                <th class="py-2 px-3.5">ID</th>
-                <th class="py-2 px-3.5">ชื่อ-นามสกุล</th>
-                <th class="py-2 px-3.5">Name (EN)</th>
-                <th class="py-2 px-3.5">กลุ่มสาระฯ</th>
-                <th class="py-2 px-3.5">ชุด</th>
-                <th class="py-2 px-3.5 text-center">สถานะ</th>
+                <th id="th-users-id" class="py-2 px-3.5">ID</th>
+                <th id="th-users-name" class="py-2 px-3.5">ชื่อ-นามสกุล</th>
+                <th id="th-users-en" class="py-2 px-3.5">Name (EN)</th>
+                <th id="th-users-dept" class="py-2 px-3.5">กลุ่มสาระฯ</th>
+                <th id="th-users-costume" class="py-2 px-3.5">ชุด</th>
+                <th id="th-users-status" class="py-2 px-3.5 text-center">สถานะ</th>
               </tr>
             </thead>
             <tbody id="users-tbody" class="divide-y divide-slate-800/80"></tbody>
@@ -156,27 +156,27 @@
       <div id="vote-closed-banner" class="hidden rounded-2xl p-3.5 bg-rose-500/15 border border-rose-400/40 text-rose-200 text-sm font-semibold">
         ขณะนี้ปิดระบบโหวตชั่วคราว
       </div>
-      <h2 class="text-lg font-bold text-amber-200">โหวตชุดธีม "อาชีพในฝัน"</h2>
+      <h2 id="vote-heading" class="text-lg font-bold text-amber-200">โหวตชุดธีม "อาชีพในฝัน"</h2>
       <form onsubmit="handleVoteSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs text-slate-300 mb-1">ผู้โหวต</label>
+          <label id="lbl-voter" class="block text-xs text-slate-300 mb-1">ผู้โหวต</label>
           <select id="voter-select" required onchange="onVoterChange(); onNomineeDepartmentChange();" class="w-full rounded-xl bg-slate-950/70 border border-amber-300/25 px-3.5 py-2.5 text-sm"></select>
           <div id="voter-status-hint" class="text-xs text-amber-200 mt-1"></div>
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1">กรองกลุ่มสาระฯ ผู้ถูกโหวต</label>
+          <label id="lbl-nominee-dept" class="block text-xs text-slate-300 mb-1">กรองกลุ่มสาระฯ ผู้ถูกโหวต</label>
           <select id="nominee-dept-select" onchange="onNomineeDepartmentChange()" class="w-full rounded-xl bg-slate-950/70 border border-amber-300/25 px-3.5 py-2.5 text-sm"></select>
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1">ผู้ถูกโหวต</label>
+          <label id="lbl-nominee" class="block text-xs text-slate-300 mb-1">ผู้ถูกโหวต</label>
           <select id="nominee-select" required class="w-full rounded-xl bg-slate-950/70 border border-amber-300/25 px-3.5 py-2.5 text-sm"></select>
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1">เหตุผล (ไม่บังคับ)</label>
+          <label id="lbl-reason" class="block text-xs text-slate-300 mb-1">เหตุผล (ไม่บังคับ)</label>
           <input id="vote-reason" placeholder="เช่น แต่งกายสร้างสรรค์มาก" class="w-full rounded-xl bg-slate-950/70 border border-amber-300/25 px-3.5 py-2.5 text-sm" />
         </div>
         <div class="md:col-span-2 flex justify-end">
-          <button type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold">ส่งคะแนนโหวต</button>
+          <button id="btn-submit-vote" type="submit" class="px-6 py-2.5 rounded-xl font-extrabold gala-btn-gold">ส่งคะแนนโหวต</button>
         </div>
       </form>
     </section>
@@ -184,7 +184,7 @@
     <!-- Panel 3: Results -->
     <section id="panel-results" class="hidden space-y-5">
       <div class="gala-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-lg font-bold text-amber-200">ประกาศผล 1–3</h2>
+        <h2 id="results-heading" class="text-lg font-bold text-amber-200">ประกาศผล 1–3</h2>
         <div class="flex gap-2">
           <button id="btn-toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-amber-300/30"></button>
           <button id="btn-toggle-peek" type="button" onclick="toggleHostPeek()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-amber-300/30"></button>
@@ -198,12 +198,12 @@
             <thead class="text-xs text-amber-200/80 border-b border-amber-300/15">
               <tr>
                 <th class="py-2 px-4">#</th>
-                <th class="py-2 px-4">ID</th>
-                <th class="py-2 px-4">ชื่อ</th>
-                <th class="py-2 px-4">Name (EN)</th>
-                <th class="py-2 px-4">กลุ่มสาระฯ</th>
-                <th class="py-2 px-4">ชุด</th>
-                <th class="py-2 px-4 text-right">คะแนน</th>
+                <th id="th-lb-id" class="py-2 px-4">ID</th>
+                <th id="th-lb-name" class="py-2 px-4">ชื่อ</th>
+                <th id="th-lb-en" class="py-2 px-4">Name (EN)</th>
+                <th id="th-lb-dept" class="py-2 px-4">กลุ่มสาระฯ</th>
+                <th id="th-lb-costume" class="py-2 px-4">ชุด</th>
+                <th id="th-lb-score" class="py-2 px-4 text-right">คะแนน</th>
               </tr>
             </thead>
             <tbody id="leaderboard-tbody" class="divide-y divide-slate-800/80"></tbody>
@@ -221,8 +221,8 @@
           <button id="toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-amber-300/30"></button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="simulateSelfVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-300/30">จำลองโหวตตัวเอง</button>
-          <button type="button" onclick="simulateDuplicateVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-300/30">จำลองโหวตซ้ำ</button>
+          <button id="btn-sim-self" type="button" onclick="simulateSelfVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-300/30">จำลองโหวตตัวเอง</button>
+          <button id="btn-sim-dup" type="button" onclick="simulateDuplicateVote()" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 border border-amber-300/30">จำลองโหวตซ้ำ</button>
           <button type="button" onclick="exportCSV('users')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-amber-300/30">CSV Users</button>
           <button type="button" onclick="exportCSV('votes')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-amber-300/30">CSV Votes</button>
           <button type="button" onclick="exportCSV('top3')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-amber-300/30">CSV Top3</button>
@@ -232,7 +232,7 @@
 
       <div class="gala-card rounded-3xl p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-amber-200">Audit Log</h3>
+          <h3 id="audit-heading" class="font-bold text-amber-200">Audit Log</h3>
           <div class="flex gap-1.5">
             <button type="button" class="audit-filter-btn" data-filter="all" onclick="setAuditFilter('all')">All</button>
             <button type="button" class="audit-filter-btn" data-filter="valid" onclick="setAuditFilter('valid')">Valid</button>
@@ -246,10 +246,10 @@
               <tr>
                 <th class="py-2 px-3.5">Vote_ID</th>
                 <th class="py-2 px-3.5">Timestamp</th>
-                <th class="py-2 px-3.5">Voter</th>
-                <th class="py-2 px-3.5">Nominee</th>
-                <th class="py-2 px-3.5">Status</th>
-                <th class="py-2 px-3.5">Detail</th>
+                <th id="th-audit-voter" class="py-2 px-3.5">Voter</th>
+                <th id="th-audit-nominee" class="py-2 px-3.5">Nominee</th>
+                <th id="th-audit-status" class="py-2 px-3.5">Status</th>
+                <th id="th-audit-detail" class="py-2 px-3.5">Detail</th>
               </tr>
             </thead>
             <tbody id="audit-tbody" class="divide-y divide-slate-800/80"></tbody>
@@ -262,14 +262,14 @@
   <!-- Admin Modal -->
   <div id="admin-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
     <form onsubmit="handleAdminLoginSubmit(event)" class="gala-card rounded-3xl p-6 w-full max-w-sm space-y-4">
-      <h3 class="text-lg font-bold text-amber-200">Admin Login</h3>
+      <h3 id="modal-admin-title" class="text-lg font-bold text-amber-200">Admin Login</h3>
       <div class="flex gap-2">
         <input id="admin-pin-input" type="password" autocomplete="off" placeholder="รหัสผู้ดูแลระบบ" class="flex-1 rounded-xl bg-slate-950 border border-amber-300/30 px-3.5 py-2.5 text-sm" />
         <button type="button" onclick="toggleAdminPasswordVisibility()" class="px-3 rounded-xl bg-slate-900 border border-amber-300/25">👁️</button>
       </div>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800">ยกเลิก</button>
-        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold gala-btn-gold">เข้าสู่ระบบ</button>
+        <button id="modal-admin-cancel" type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800">ยกเลิก</button>
+        <button id="modal-admin-submit" type="submit" class="px-4 py-2 rounded-xl text-sm font-bold gala-btn-gold">เข้าสู่ระบบ</button>
       </div>
     </form>
   </div>
@@ -277,11 +277,11 @@
   <!-- Reset Modal -->
   <div id="reset-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
     <div class="gala-card rounded-3xl p-6 w-full max-w-sm space-y-4">
-      <h3 class="text-lg font-bold text-rose-300">ยืนยันล้างข้อมูลทั้งหมด?</h3>
-      <p class="text-sm text-slate-300">ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง</p>
+      <h3 id="modal-reset-title" class="text-lg font-bold text-rose-300">ยืนยันล้างข้อมูลทั้งหมด?</h3>
+      <p id="modal-reset-desc" class="text-sm text-slate-300">ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง</p>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800">ยกเลิก</button>
-        <button type="button" onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white">ยืนยันล้าง</button>
+        <button id="modal-reset-cancel" type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-800">ยกเลิก</button>
+        <button id="modal-reset-confirm" type="button" onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white">ยืนยันล้าง</button>
       </div>
     </div>
   </div>
@@ -318,6 +318,24 @@
         selectDept: '-- เลือกกลุ่มสาระฯ / กลุ่มงาน --', selectVoter: '-- เลือกผู้โหวต --',
         selectNominee: '-- เลือกผู้ถูกโหวต --', peopleSuffix: 'คน',
         votedBadge: 'โหวตแล้ว', notVotedYet: 'ยังไม่ได้ใช้สิทธิ์โหวต',
+        lockedTitle: 'สงวนสิทธิ์สำหรับผู้ดูแลระบบ',
+        lockedDesc: 'กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ',
+        checkinHeading: 'ลงชื่อเข้างาน', seedDemo: 'เติมข้อมูลตัวอย่าง', resetData: 'รีเซ็ตข้อมูล',
+        phNameTh: 'ชื่อ-นามสกุล (ไทย)', phNameEn: 'Name (English)', phCostume: 'ชุดอาชีพในฝัน',
+        submitCheckIn: 'ยืนยันลงชื่อ', usersHeading: 'รายชื่อผู้ลงชื่อ',
+        thId: 'ID', thName: 'ชื่อ-นามสกุล', thNameShort: 'ชื่อ', thEn: 'Name (EN)',
+        thDept: 'กลุ่มสาระฯ', thCostume: 'ชุด', thStatus: 'สถานะ', thScore: 'คะแนน',
+        noAttendees: 'ยังไม่มีผู้ลงชื่อ',
+        voteClosed: 'ขณะนี้ปิดระบบโหวตชั่วคราว', voteHeading: 'โหวตชุดธีม "อาชีพในฝัน"',
+        lblVoter: 'ผู้โหวต', lblNomineeDept: 'กรองกลุ่มสาระฯ ผู้ถูกโหวต', lblNominee: 'ผู้ถูกโหวต',
+        lblReason: 'เหตุผล (ไม่บังคับ)', phReason: 'เช่น แต่งกายสร้างสรรค์มาก', submitVote: 'ส่งคะแนนโหวต',
+        resultsHeading: 'ประกาศผล 1–3', resultsLocked: 'ยังไม่เปิดประกาศผล',
+        peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
+        simSelf: 'จำลองโหวตตัวเอง', simDup: 'จำลองโหวตซ้ำ',
+        auditHeading: 'Audit Log', filterAll: 'ทั้งหมด', filterValid: 'ผ่าน', filterSelf: 'โหวตตัวเอง', filterDup: 'ซ้ำ',
+        thVoter: 'ผู้โหวต', thNominee: 'ผู้ถูกโหวต', thDetail: 'รายละเอียด', noVotes: 'ยังไม่มีคะแนนโหวต',
+        modalAdminTitle: 'Admin Login', phAdminPin: 'รหัสผู้ดูแลระบบ', cancel: 'ยกเลิก', loginSubmit: 'เข้าสู่ระบบ',
+        modalResetTitle: 'ยืนยันล้างข้อมูลทั้งหมด?', modalResetDesc: 'ข้อมูลผู้ลงชื่อและคะแนนโหวตใน Google Sheet จะถูกล้าง', confirmReset: 'ยืนยันล้าง',
       },
       en: {
         ribbon: 'NEW YEAR GALA · 2026',
@@ -333,6 +351,24 @@
         selectDept: '-- Select Department --', selectVoter: '-- Select Voter --',
         selectNominee: '-- Select Nominee --', peopleSuffix: 'users',
         votedBadge: 'Voted', notVotedYet: 'Not voted yet',
+        lockedTitle: 'Administrator Access Required',
+        lockedDesc: 'Please sign in as Admin to view results and management tables.',
+        checkinHeading: 'Attendee Check-in', seedDemo: 'Seed Demo Data', resetData: 'Reset Data',
+        phNameTh: 'Full Name (Thai)', phNameEn: 'Name (English)', phCostume: 'Dream Career Costume',
+        submitCheckIn: 'Confirm Check-in', usersHeading: 'Checked-in Attendees',
+        thId: 'ID', thName: 'Full Name', thNameShort: 'Name', thEn: 'Name (EN)',
+        thDept: 'Department', thCostume: 'Costume', thStatus: 'Status', thScore: 'Score',
+        noAttendees: 'No attendees',
+        voteClosed: 'Voting is currently closed.', voteHeading: 'Dream Career Costume Vote',
+        lblVoter: 'Voter', lblNomineeDept: 'Filter Nominee Department', lblNominee: 'Nominee',
+        lblReason: 'Reason (optional)', phReason: 'e.g., Creative costume', submitVote: 'Submit Vote',
+        resultsHeading: 'Top 3 Results', resultsLocked: 'Results are not published yet.',
+        peekShow: '👁️ Host Peek', peekHide: '👁️ Hide Host Peek',
+        simSelf: 'Simulate Self Vote', simDup: 'Simulate Duplicate Vote',
+        auditHeading: 'Audit Log', filterAll: 'All', filterValid: 'Valid', filterSelf: 'Self', filterDup: 'Duplicate',
+        thVoter: 'Voter', thNominee: 'Nominee', thDetail: 'Detail', noVotes: 'No votes',
+        modalAdminTitle: 'Admin Login', phAdminPin: 'Admin password', cancel: 'Cancel', loginSubmit: 'Sign In',
+        modalResetTitle: 'Reset all data?', modalResetDesc: 'All check-ins and votes in Google Sheet will be cleared.', confirmReset: 'Confirm Reset',
       },
     };
 
@@ -623,6 +659,68 @@
       document.getElementById('tab-label-results').textContent = t.tabResults;
       document.getElementById('tab-label-admin').textContent = t.tabAdmin;
 
+      // Locked panel & Check-in labels
+      document.getElementById('locked-title').textContent = t.lockedTitle;
+      document.getElementById('locked-desc').textContent = t.lockedDesc;
+      document.getElementById('locked-login-btn').textContent = t.adminLogin;
+      document.getElementById('checkin-heading').textContent = t.checkinHeading;
+      document.getElementById('btn-seed-demo').textContent = t.seedDemo;
+      document.getElementById('btn-open-reset').textContent = t.resetData;
+      document.getElementById('user-name').placeholder = t.phNameTh;
+      document.getElementById('user-name-en').placeholder = t.phNameEn;
+      document.getElementById('user-costume').placeholder = t.phCostume;
+      document.getElementById('btn-submit-checkin').textContent = t.submitCheckIn;
+      document.getElementById('users-heading').textContent = t.usersHeading;
+      document.getElementById('th-users-id').textContent = t.thId;
+      document.getElementById('th-users-name').textContent = t.thName;
+      document.getElementById('th-users-en').textContent = t.thEn;
+      document.getElementById('th-users-dept').textContent = t.thDept;
+      document.getElementById('th-users-costume').textContent = t.thCostume;
+      document.getElementById('th-users-status').textContent = t.thStatus;
+
+      // Vote labels
+      document.getElementById('vote-closed-banner').textContent = t.voteClosed;
+      document.getElementById('vote-heading').textContent = t.voteHeading;
+      document.getElementById('lbl-voter').textContent = t.lblVoter;
+      document.getElementById('lbl-nominee-dept').textContent = t.lblNomineeDept;
+      document.getElementById('lbl-nominee').textContent = t.lblNominee;
+      document.getElementById('lbl-reason').textContent = t.lblReason;
+      document.getElementById('vote-reason').placeholder = t.phReason;
+      document.getElementById('btn-submit-vote').textContent = t.submitVote;
+
+      // Results & Leaderboard labels
+      document.getElementById('results-heading').textContent = t.resultsHeading;
+      document.getElementById('results-locked-card').textContent = t.resultsLocked;
+      document.getElementById('th-lb-id').textContent = t.thId;
+      document.getElementById('th-lb-name').textContent = t.thNameShort;
+      document.getElementById('th-lb-en').textContent = t.thEn;
+      document.getElementById('th-lb-dept').textContent = t.thDept;
+      document.getElementById('th-lb-costume').textContent = t.thCostume;
+      document.getElementById('th-lb-score').textContent = t.thScore;
+
+      // Admin & Audit labels
+      document.getElementById('btn-sim-self').textContent = t.simSelf;
+      document.getElementById('btn-sim-dup').textContent = t.simDup;
+      document.getElementById('audit-heading').textContent = t.auditHeading;
+      document.querySelector('[data-filter="all"]').textContent = t.filterAll;
+      document.querySelector('[data-filter="valid"]').textContent = t.filterValid;
+      document.querySelector('[data-filter="self"]').textContent = t.filterSelf;
+      document.querySelector('[data-filter="duplicate"]').textContent = t.filterDup;
+      document.getElementById('th-audit-voter').textContent = t.thVoter;
+      document.getElementById('th-audit-nominee').textContent = t.thNominee;
+      document.getElementById('th-audit-status').textContent = t.thStatus;
+      document.getElementById('th-audit-detail').textContent = t.thDetail;
+
+      // Modals
+      document.getElementById('modal-admin-title').textContent = t.modalAdminTitle;
+      document.getElementById('admin-pin-input').placeholder = t.phAdminPin;
+      document.getElementById('modal-admin-cancel').textContent = t.cancel;
+      document.getElementById('modal-admin-submit').textContent = t.loginSubmit;
+      document.getElementById('modal-reset-title').textContent = t.modalResetTitle;
+      document.getElementById('modal-reset-desc').textContent = t.modalResetDesc;
+      document.getElementById('modal-reset-cancel').textContent = t.cancel;
+      document.getElementById('modal-reset-confirm').textContent = t.confirmReset;
+
       const nav = document.getElementById('main-nav');
       document.querySelector('[data-tab="results"]').classList.toggle('hidden', !state.isAdmin);
       document.querySelector('[data-tab="admin"]').classList.toggle('hidden', !state.isAdmin);
@@ -645,7 +743,7 @@
       document.getElementById('users-count-pill').textContent = `${state.users.length} ${t.peopleSuffix}`;
       document.getElementById('users-tbody').innerHTML = state.users.length
         ? state.users.map((u) => `<tr><td class="py-2.5 px-3.5 font-mono text-amber-200">${esc(u.User_ID)}</td><td class="py-2.5 px-3.5 font-semibold">${esc(u.Name_TH)}</td><td class="py-2.5 px-3.5 text-slate-300">${esc(looksLikeEmail(u.Name_EN) ? '-' : (u.Name_EN || '-'))}</td><td class="py-2.5 px-3.5">${esc(u.Department)}</td><td class="py-2.5 px-3.5">${esc(u.Costume)}</td><td class="py-2.5 px-3.5 text-center text-slate-500">—</td></tr>`).join('')
-        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">No attendees</td></tr>`;
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">${esc(t.noAttendees)}</td></tr>`;
 
       const voterSel = document.getElementById('voter-select');
       const curVoter = voterSel.value;
@@ -658,7 +756,7 @@
       document.getElementById('results-locked-card').classList.toggle('hidden', canShowResults);
       document.getElementById('results-content').classList.toggle('hidden', !canShowResults);
       document.getElementById('btn-toggle-results').textContent = `Results_Open: ${state.settings.Results_Open ? 'ON' : 'OFF'}`;
-      document.getElementById('btn-toggle-peek').textContent = state.hostPeek ? '👁️ Hide Host Peek' : '👁️ Host Peek';
+      document.getElementById('btn-toggle-peek').textContent = state.hostPeek ? t.peekHide : t.peekShow;
 
       const top3 = state.top3.length ? state.top3 : state.leaderboard.slice(0, 3);
       const podiumClasses = ['podium-gold md:order-2', 'podium-silver md:order-1', 'podium-bronze md:order-3'];
@@ -683,7 +781,7 @@
       });
       document.getElementById('audit-tbody').innerHTML = auditRows.length
         ? auditRows.map((v) => `<tr><td class="py-2.5 px-3.5 font-mono">${esc(v.Vote_ID || '')}</td><td class="py-2.5 px-3.5 text-slate-300">${esc(v.Timestamp || '')}</td><td class="py-2.5 px-3.5">${esc(v.Voter_ID || '')}</td><td class="py-2.5 px-3.5">${esc(v.Nominee_ID || '')}</td><td class="py-2.5 px-3.5 font-bold ${v.valid === false || v.Status === 'INVALID' ? 'text-rose-300' : 'text-emerald-300'}">${v.valid === false || v.Status === 'INVALID' ? 'INVALID' : 'VALID'}</td><td class="py-2.5 px-3.5 text-slate-300">${esc(v.reasonInvalid || v.Invalid_Reason || v.Reason || '')}</td></tr>`).join('')
-        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">No votes</td></tr>`;
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">${esc(t.noVotes)}</td></tr>`;
     }
 
     loadState();
