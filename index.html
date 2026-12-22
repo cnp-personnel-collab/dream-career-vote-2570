@@ -3,1312 +3,553 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dream Career Gala · ระบบโหวตชุดธีม อาชีพในฝัน (v8)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Dream Career Gala - New Year Party Voting</title>
   <style>
     :root {
-      --gala-bg-start: #090d1e;
-      --gala-bg-mid: #121836;
-      --gala-bg-end: #1b1130;
-      --gala-gold: #f5d08a;
-      --gala-gold-bright: #ffe8b3;
-      --gala-ruby: #e11d48;
-      --gala-card: rgba(16, 22, 48, 0.78);
-      --gala-border: rgba(245, 208, 138, 0.24);
+      --bg: #0b0f1d;
+      --panel: #12182d;
+      --panel-2: #171f3a;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #eef2ff;
+      --muted: #9aa6c7;
+      --gold: #f5b942;
+      --gold-2: #d8961c;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --accent: #6366f1;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      color: #f8fafc;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(245, 208, 138, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(225, 29, 72, 0.18), transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.16), transparent 48%),
-        linear-gradient(155deg, var(--gala-bg-start) 0%, var(--gala-bg-mid) 52%, var(--gala-bg-end) 100%);
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: radial-gradient(circle at top, #1b2446 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
     }
-
-    .font-gala {
-      font-family: 'Playfair Display', 'Noto Sans Thai', Georgia, serif;
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
     }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    .hero {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.14), rgba(99, 102, 241, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
     }
-
-    .gala-bokeh {
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .badge.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.12); }
+    .badge.off { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.12); }
+    .hero h1 { margin: 8px 0 6px; font-size: 28px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 620px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #161106;
+      border: none;
+    }
+    button.ghost { background: rgba(255, 255, 255, 0.05); }
+    button.danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .kpi .label { color: var(--muted); font-size: 12px; }
+    .kpi .val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .tab.active { background: var(--accent); border-color: transparent; }
+    .banner {
+      display: none;
+      margin: 12px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .banner.show { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .banner.ok { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.4); }
+    .banner.err { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea { width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
+      background: rgba(3, 6, 15, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-
-    .gala-bokeh::before,
-    .gala-bokeh::after {
-      content: "";
-      position: absolute;
-      inset: -10%;
-      background-image:
-        radial-gradient(2px 2px at 8% 18%, rgba(255, 232, 179, 0.85), transparent),
-        radial-gradient(1.5px 1.5px at 22% 74%, rgba(255, 255, 255, 0.65), transparent),
-        radial-gradient(3px 3px at 36% 28%, rgba(245, 208, 138, 0.45), transparent),
-        radial-gradient(2px 2px at 54% 12%, rgba(253, 164, 175, 0.7), transparent),
-        radial-gradient(2.5px 2.5px at 69% 62%, rgba(255, 232, 179, 0.55), transparent),
-        radial-gradient(1.5px 1.5px at 82% 24%, rgba(255, 255, 255, 0.75), transparent),
-        radial-gradient(3.5px 3.5px at 91% 78%, rgba(245, 208, 138, 0.35), transparent),
-        radial-gradient(2px 2px at 14% 90%, rgba(196, 181, 253, 0.55), transparent);
-      animation: galaTwinkle 9s ease-in-out infinite alternate;
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
     }
-
-    .gala-bokeh::after {
-      background-image:
-        radial-gradient(2px 2px at 18% 44%, rgba(255, 232, 179, 0.7), transparent),
-        radial-gradient(4px 4px at 44% 82%, rgba(225, 29, 72, 0.25), transparent),
-        radial-gradient(2px 2px at 62% 38%, rgba(255, 255, 255, 0.6), transparent),
-        radial-gradient(3px 3px at 78% 88%, rgba(245, 208, 138, 0.4), transparent),
-        radial-gradient(1.5px 1.5px at 94% 48%, rgba(253, 164, 175, 0.65), transparent);
-      animation: galaTwinkle 13s ease-in-out infinite alternate-reverse;
-    }
-
-    @keyframes galaTwinkle {
-      0% { opacity: 0.45; transform: translateY(0px) scale(1); }
-      50% { opacity: 0.95; transform: translateY(-6px) scale(1.02); }
-      100% { opacity: 0.55; transform: translateY(4px) scale(0.99); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .gala-bokeh::before,
-      .gala-bokeh::after {
-        animation: none;
-      }
-    }
-
-    .gala-card {
-      background: var(--gala-card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--gala-border);
-      box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 179, 0.14);
-    }
-
-    .gala-gold-text {
-      background: linear-gradient(135deg, #fff3cc 0%, #f5d08a 48%, #d49b4b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .gala-btn-gold {
-      background: linear-gradient(135deg, #ffe3a3 0%, #eab65d 52%, #c98a32 100%);
-      color: #161024;
-      box-shadow: 0 10px 26px -8px rgba(245, 208, 138, 0.55);
-    }
-
-    .gala-btn-gold:hover {
-      filter: brightness(1.06);
-    }
-
-    .gala-input {
-      background: rgba(9, 13, 30, 0.72);
-      border: 1px solid rgba(245, 208, 138, 0.25);
-      color: #f8fafc;
-    }
-
-    .gala-input::placeholder {
-      color: #94a3b8;
-    }
-
-    .gala-input:focus {
-      outline: none;
-      border-color: rgba(255, 232, 179, 0.85);
-      box-shadow: 0 0 0 3px rgba(245, 208, 138, 0.22);
-    }
-
-    .podium-gold {
-      background: linear-gradient(160deg, rgba(245, 208, 138, 0.24) 0%, rgba(28, 22, 48, 0.92) 55%, rgba(15, 19, 41, 0.95) 100%);
-      border: 1px solid rgba(255, 232, 179, 0.65);
-      box-shadow: 0 24px 60px -15px rgba(245, 208, 138, 0.35);
-    }
-
-    .podium-silver {
-      background: linear-gradient(160deg, rgba(226, 232, 240, 0.2) 0%, rgba(22, 28, 56, 0.9) 60%, rgba(13, 18, 38, 0.95) 100%);
-      border: 1px solid rgba(226, 232, 240, 0.45);
-    }
-
-    .podium-bronze {
-      background: linear-gradient(160deg, rgba(251, 113, 133, 0.2) 0%, rgba(36, 18, 42, 0.9) 60%, rgba(15, 16, 36, 0.95) 100%);
-      border: 1px solid rgba(253, 164, 175, 0.45);
-    }
-
-    .gala-table-wrap {
-      border: 1px solid rgba(245, 208, 138, 0.18);
-      background: rgba(9, 13, 30, 0.65);
-    }
-
-    .gala-table-wrap thead {
-      background: rgba(245, 208, 138, 0.12);
-      color: #ffe8b3;
-    }
-
-    .gala-table-wrap tbody tr {
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-    }
-
-    .gala-table-wrap tbody tr:hover {
-      background: rgba(245, 208, 138, 0.06);
+    .switches { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .podium-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-300/30 selection:text-amber-100">
-  <div class="gala-bokeh" aria-hidden="true"></div>
-
-  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-    <!-- Festive New Year Gala Hero Header -->
-    <header class="gala-card rounded-3xl p-5 sm:p-8 mb-6 relative overflow-hidden">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <div class="space-y-2.5">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-300/15 border border-amber-300/40 text-amber-200 text-xs font-extrabold tracking-wide">
-            <span>✨</span>
-            <span id="gala-ribbon-badge">NEW YEAR GALA · 2026</span>
-            <span>🥂</span>
-          </div>
-          <h1 id="app-title" class="font-gala text-2xl sm:text-4xl font-extrabold tracking-tight gala-gold-text">
-            Dream Career Gala · งานเลี้ยงปีใหม่
-          </h1>
-          <p id="app-subtitle" class="text-sm sm:text-base text-slate-300 max-w-2xl">
-            ระบบโหวตชุดธีม "อาชีพในฝัน" — ลงชื่อด้วยรหัสอัตโนมัติ เลือกกลุ่มสาระฯ แล้วโหวตผู้ที่ชอบ 1 คน (ห้ามโหวตตัวเอง)
-          </p>
-        </div>
-
-        <!-- Status Chips, Language Switcher & Admin Gate -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <div class="inline-flex rounded-2xl bg-slate-950/80 p-1 border border-amber-300/30" role="group" aria-label="Language switcher">
-            <button id="lang-btn-th" type="button" onclick="setLanguage('th')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">TH</button>
-            <button id="lang-btn-en" type="button" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition">EN</button>
-          </div>
-
-          <button id="btn-admin-auth" type="button" onclick="handleAdminAuthClick()" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border transition flex items-center gap-2">
-            <span id="admin-auth-icon">🔐</span>
-            <span id="admin-auth-label">Admin Login</span>
-          </button>
-
-          <div id="badge-checkin" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full"></span>
-            <span>ลงชื่อ: ...</span>
-          </div>
-          <div id="badge-voting" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full"></span>
-            <span>โหวต: ...</span>
-          </div>
-          <div id="badge-results" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full"></span>
-            <span>ประกาศผล: ...</span>
-          </div>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="badge" id="eventBadge">NEW YEAR GALA · 2570</span>
+        <h1 id="heroTitle">Dream Career Gala - New Year Party</h1>
+        <p id="heroSub">Dream Career costume voting — auto ID, department check, and 1 valid vote per attendee.</p>
+        <div class="toolbar" style="margin-top: 12px;">
+          <span class="badge" id="statusCheckIn">Check-in: ...</span>
+          <span class="badge" id="statusVoting">Voting: ...</span>
+          <span class="badge" id="statusResults">Results: ...</span>
+          <span class="badge" id="syncBadge">Sync: idle</span>
         </div>
       </div>
-
-      <!-- Summary KPI Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-amber-300/15 tabular-nums">
-        <div class="rounded-2xl bg-slate-950/55 border border-amber-300/15 p-3.5">
-          <div id="kpi-users-label" class="text-xs text-slate-400 font-semibold">ลงชื่อแล้ว (Users)</div>
-          <div id="stat-users" class="text-2xl font-extrabold text-amber-200 mt-0.5">0</div>
-        </div>
-        <div class="rounded-2xl bg-slate-950/55 border border-amber-300/15 p-3.5">
-          <div id="kpi-votes-label" class="text-xs text-slate-400 font-semibold">โหวตทั้งหมด (Votes)</div>
-          <div id="stat-votes" class="text-2xl font-extrabold text-slate-100 mt-0.5">0</div>
-        </div>
-        <div class="rounded-2xl bg-slate-950/55 border border-emerald-400/20 p-3.5">
-          <div id="kpi-valid-label" class="text-xs text-emerald-300/90 font-semibold">ผ่านกติกา (Valid)</div>
-          <div id="stat-valid" class="text-2xl font-extrabold text-emerald-300 mt-0.5">0</div>
-        </div>
-        <div class="rounded-2xl bg-slate-950/55 border border-rose-400/20 p-3.5">
-          <div id="kpi-invalid-label" class="text-xs text-rose-300/90 font-semibold">ถูกตัดสิทธิ์ (Invalid)</div>
-          <div id="stat-invalid" class="text-2xl font-extrabold text-rose-300 mt-0.5">0</div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Elevated Navigation Tabs -->
-    <nav id="main-nav" class="gala-card rounded-2xl p-2 mb-6 grid grid-cols-2 gap-2" aria-label="เมนูหลัก">
-      <button type="button" data-tab="checkin" onclick="switchTab('checkin')" class="tab-btn p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
-        <span>📝</span>
-        <span id="tab-label-checkin">1. ลงชื่อเข้างาน</span>
-      </button>
-      <button type="button" data-tab="vote" onclick="switchTab('vote')" class="tab-btn p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
-        <span>🗳️</span>
-        <span id="tab-label-vote">2. โหวตชุด</span>
-      </button>
-      <button type="button" data-tab="results" onclick="switchTab('results')" class="tab-btn hidden p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
-        <span>🏆</span>
-        <span id="tab-label-results">3. ประกาศผล 1–3</span>
-        <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-200 border border-amber-300/30">ADMIN</span>
-      </button>
-      <button type="button" data-tab="admin" onclick="switchTab('admin')" class="tab-btn hidden p-3 rounded-xl font-bold text-sm sm:text-base transition flex items-center justify-center gap-2">
-        <span>⚙️</span>
-        <span id="tab-label-admin">4. ทีมงาน / ตาราง</span>
-        <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-200 border border-amber-300/30">ADMIN</span>
-      </button>
-    </nav>
-
-    <!-- Toast / Message Banner -->
-    <div id="message-banner" class="hidden mb-6 rounded-2xl border p-4 flex items-start justify-between gap-4 gala-card" role="status">
-      <div class="flex items-start gap-3">
-        <span id="message-icon" class="text-xl leading-none mt-0.5">✨</span>
-        <div>
-          <div id="message-title" class="font-extrabold text-sm sm:text-base text-slate-100"></div>
-          <div id="message-text" class="text-xs sm:text-sm text-slate-300 mt-0.5"></div>
-        </div>
-      </div>
-      <button type="button" onclick="hideMessage()" class="text-slate-400 hover:text-amber-200 font-bold px-2 py-1 rounded-lg">✕</button>
-    </div>
-
-    <!-- Admin Locked Notice Banner -->
-    <div id="admin-locked-panel" class="hidden gala-card rounded-3xl p-6 sm:p-10 text-center max-w-2xl mx-auto mb-6">
-      <div class="text-5xl mb-3">🔐</div>
-      <h2 id="admin-locked-title" class="font-gala text-2xl font-extrabold text-amber-200">เฉพาะผู้ดูแลระบบ (Admin Only)</h2>
-      <p id="admin-locked-desc" class="text-sm sm:text-base text-slate-300 mt-2">
-        หน้าประกาศผล 1–3 และทีมงาน/ตารางถูกซ่อนจากผู้เข้าร่วมงานทั่วไป กรุณาเข้าสู่ระบบ Admin เพื่อดูข้อมูล
-      </p>
-      <div class="mt-5 flex flex-wrap justify-center gap-3">
-        <button id="btn-locked-login" type="button" onclick="openAdminModal()" class="px-5 py-2.5 rounded-xl gala-btn-gold font-extrabold text-sm transition">
-          🔓 เข้าสู่ระบบ Admin
-        </button>
-        <button id="btn-back-checkin" type="button" onclick="switchTab('checkin')" class="px-5 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-300/25 text-slate-200 font-bold text-sm transition">
-          ← กลับไปหน้าลงชื่อ
-        </button>
-      </div>
-    </div>
-
-    <!-- TAB 1: CHECK-IN -->
-    <section id="panel-checkin" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 gala-card rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 id="checkin-heading" class="text-lg sm:text-xl font-extrabold text-amber-200">ลงชื่อเข้างาน (Users)</h2>
-              <p id="checkin-sub" class="text-xs sm:text-sm text-slate-300 mt-0.5">สร้างรหัสอัตโนมัติเพื่อใช้กันโหวตตัวเองและโหวตซ้ำ</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-300/15 text-amber-200 border border-amber-300/30 text-xs font-bold">Auto ID</span>
-          </div>
-
-          <form id="checkin-form" onsubmit="handleCheckIn(event)" class="space-y-4">
-            <div>
-              <label for="user-name" class="block text-sm font-semibold text-slate-200 mb-1">
-                <span id="label-user-name">ชื่อ-สกุล (ภาษาไทย)</span> <span class="text-rose-400">*</span>
-              </label>
-              <input id="user-name" type="text" required placeholder="เช่น เมย์ สุขใจ (ชาวต่างชาติใส่ชื่อภาษาอังกฤษได้)" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm" />
-              <p id="hint-user-name" class="text-xs text-slate-400 mt-1">หากเป็นครูต่างชาติ สามารถกรอกชื่อภาษาอังกฤษลงในช่องนี้ได้เช่นกัน</p>
-            </div>
-
-            <div>
-              <label for="user-name-en" class="block text-sm font-semibold text-slate-200 mb-1">
-                <span id="label-user-name-en">ชื่อ-สกุล ภาษาอังกฤษ (English Full Name)</span> <span class="text-rose-400">*</span>
-              </label>
-              <input id="user-name-en" type="text" required placeholder="เช่น May Sukjai" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm" />
-            </div>
-
-            <div>
-              <label for="user-department" class="block text-sm font-semibold text-slate-200 mb-1">
-                <span id="label-user-department">กลุ่มสาระการเรียนรู้/กลุ่มงาน</span> <span class="text-rose-400">*</span>
-              </label>
-              <select id="user-department" required class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
-            </div>
-
-            <div>
-              <label for="user-costume" class="block text-sm font-semibold text-slate-200 mb-1">
-                <span id="label-user-costume">อาชีพในฝัน</span> <span class="text-rose-400">*</span>
-              </label>
-              <input id="user-costume" type="text" required placeholder="เช่น คุณหมอ / นักบินอวกาศ / Chef" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm" />
-            </div>
-
-            <button id="btn-checkin-submit" type="submit" class="w-full py-3 rounded-xl gala-btn-gold font-extrabold text-sm sm:text-base transition">
-              ✨ ลงชื่อเข้างาน
-            </button>
-          </form>
-
-          <div class="mt-4 pt-4 border-t border-amber-300/15 flex flex-wrap gap-2">
-            <button id="btn-seed-demo" type="button" onclick="seedDemoData()" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-300/15 hover:bg-amber-300/25 text-amber-200 border border-amber-300/35 font-bold text-xs sm:text-sm transition">
-              🎲 เติมข้อมูลตัวอย่าง
-            </button>
-            <button id="btn-open-reset" type="button" onclick="openResetModal()" class="py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/35 font-bold text-xs sm:text-sm transition">
-              🗑️ รีเซ็ต
-            </button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-7 gala-card rounded-3xl p-5 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h2 id="users-list-heading" class="text-lg sm:text-xl font-extrabold text-amber-200">รายชื่อผู้เข้าร่วมงาน</h2>
-              <p id="users-list-sub" class="text-xs sm:text-sm text-slate-300">ใช้เป็นฐานรายชื่อสำหรับโหวตและกันการโหวตตัวเอง</p>
-            </div>
-            <span id="users-count-pill" class="px-3 py-1 rounded-full bg-slate-950/70 text-amber-200 border border-amber-300/25 text-xs font-bold tabular-nums">0 คน</span>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl gala-table-wrap">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="font-bold">
-                <tr>
-                  <th class="py-3 px-3.5">User_ID</th>
-                  <th id="th-users-name" class="py-3 px-3.5">ชื่อ-สกุล</th>
-                  <th id="th-users-name-en" class="py-3 px-3.5">English Name</th>
-                  <th id="th-users-dept" class="py-3 px-3.5">กลุ่มสาระการเรียนรู้/กลุ่มงาน</th>
-                  <th id="th-users-costume" class="py-3 px-3.5">อาชีพในฝัน</th>
-                  <th id="th-users-delete" class="py-3 px-3.5 text-center">ลบ</th>
-                </tr>
-              </thead>
-              <tbody id="users-tbody" class="text-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
+      <div class="toolbar">
+        <button class="ghost" id="langBtn" type="button">TH / EN</button>
+        <button class="primary" id="adminBtn" type="button">Admin Login</button>
+        <button class="ghost" id="refreshBtn" type="button">Sync Now</button>
       </div>
     </section>
 
-    <!-- TAB 2: VOTE -->
-    <section id="panel-vote" class="tab-panel hidden space-y-6">
-      <div class="max-w-2xl mx-auto gala-card rounded-3xl p-6 sm:p-8">
-        <div class="flex items-center justify-between gap-2 mb-5">
-          <div>
-            <h2 id="vote-heading" class="text-xl sm:text-2xl font-extrabold text-amber-200">โหวตชุดยอดเยี่ยม (Votes)</h2>
-            <p id="vote-sub" class="text-xs sm:text-sm text-slate-300 mt-0.5">เลือกกลุ่มสาระฯ ของผู้ที่ต้องการโหวตก่อน แล้วค่อยเลือกชื่อ-สกุล (ห้ามโหวตตัวเอง)</p>
+    <div class="kpis">
+      <div class="kpi"><div class="label" id="kpiUsersLabel">Registered Users</div><div class="val" id="kpiUsers">0</div></div>
+      <div class="kpi"><div class="label" id="kpiVotesLabel">Total Votes</div><div class="val" id="kpiVotes">0</div></div>
+      <div class="kpi"><div class="label" id="kpiValidLabel">Valid Votes</div><div class="val" id="kpiValid">0</div></div>
+      <div class="kpi"><div class="label" id="kpiInvalidLabel">Invalid Votes</div><div class="val" id="kpiInvalid">0</div></div>
+    </div>
+
+    <div class="banner" id="banner">
+      <span id="bannerText"></span>
+      <button class="ghost" type="button" onclick="hideBanner()">✕</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="checkin" type="button">1. Check-in</button>
+      <button class="tab" data-tab="vote" type="button">2. Vote</button>
+      <button class="tab hidden" data-tab="results" id="tabResults" type="button">3. Top 3 Results</button>
+      <button class="tab hidden" data-tab="admin" id="tabAdmin" type="button">4. Admin / Tables</button>
+    </div>
+
+    <!-- Tab 1: Check-in -->
+    <section id="panel-checkin" class="grid2">
+      <div class="card">
+        <h2 id="checkinTitle">Attendee Check-In</h2>
+        <form id="checkinForm">
+          <div class="field">
+            <label for="nameTh">ชื่อ-นามสกุล (ภาษาไทย)</label>
+            <input id="nameTh" required placeholder="เช่น สมชาย ใจดี" />
           </div>
-          <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/35 text-xs font-bold">1 Vote / Person</span>
-        </div>
-
-        <div id="vote-closed-banner" class="hidden mb-5 rounded-2xl bg-amber-300/15 border border-amber-300/45 p-4 text-amber-100">
-          <div id="vote-closed-title" class="font-extrabold text-sm sm:text-base">⏳ รอ Admin เปิดโหวตหลังจากลงทะเบียนเสร็จ</div>
-          <div id="vote-closed-desc" class="text-xs sm:text-sm text-amber-100/85 mt-0.5">
-            การโหวตชุดจะเปิดให้ลงคะแนนภายหลังโดยผู้ดูแลระบบ (Voting_Open) เมื่อผู้เข้าร่วมงานลงทะเบียนเรียบร้อยแล้ว
+          <div class="field">
+            <label for="nameEn">Full Name (English)</label>
+            <input id="nameEn" required placeholder="e.g. Somchai Jaidee" />
           </div>
-        </div>
-
-        <form id="vote-form" onsubmit="handleVoteSubmit(event)" class="space-y-4">
-          <div>
-            <label for="voter-select" class="block text-sm font-semibold text-slate-200 mb-1">
-              <span id="label-voter">ผู้โหวต (Voter)</span> <span class="text-rose-400">*</span>
-            </label>
-            <select id="voter-select" required onchange="onVoterChange()" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
-            <p id="voter-status-hint" class="text-xs text-slate-400 mt-1.5"></p>
+          <div class="field">
+            <label for="dept">ฝ่าย / แผนก (Department)</label>
+            <input id="dept" required placeholder="เช่น HR / วิชาการ / การเงิน" />
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="nominee-dept-select" class="block text-sm font-semibold text-slate-200 mb-1">
-                <span id="label-nominee-dept">กลุ่มสาระฯ ของผู้ถูกโหวต</span> <span class="text-rose-400">*</span>
-              </label>
-              <select id="nominee-dept-select" required onchange="onNomineeDepartmentChange()" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
-            </div>
-
-            <div>
-              <label for="nominee-select" class="block text-sm font-semibold text-slate-200 mb-1">
-                <span id="label-nominee">คนที่คุณโหวตให้ (Nominee)</span> <span class="text-rose-400">*</span>
-              </label>
-              <select id="nominee-select" required class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm"></select>
-            </div>
+          <div class="field">
+            <label for="costume">ชุด Dream Career / Costume Title</label>
+            <input id="costume" required placeholder="เช่น นักบินอวกาศ / เชฟมิชลิน" />
           </div>
-
-          <div>
-            <label for="vote-reason" class="block text-sm font-semibold text-slate-200 mb-1">
-              <span id="label-reason">เหตุผลสั้น ๆ (ไม่บังคับ)</span>
-            </label>
-            <input id="vote-reason" type="text" placeholder="เช่น พร็อพแน่น ตรงธีมมาก" class="w-full rounded-xl gala-input px-3.5 py-2.5 text-sm" />
-          </div>
-
-          <button id="btn-vote-submit" type="submit" class="w-full py-3 rounded-xl gala-btn-gold font-extrabold text-sm sm:text-base transition">
-            🥂 ยืนยันการโหวต
-          </button>
+          <button class="primary" type="submit" id="checkinSubmit">ลงชื่อเข้างาน (Check-In)</button>
         </form>
-
-        <div class="mt-6 pt-5 border-t border-amber-300/15">
-          <div id="test-cases-label" class="text-xs font-bold text-slate-400 mb-2.5">จำลองเคสทดสอบกติกา (Demo Test Cases):</div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-sim-self" type="button" onclick="simulateSelfVote()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/35 text-xs font-bold transition">
-              🚫 จำลองโหวตตัวเอง
-            </button>
-            <button id="btn-sim-dup" type="button" onclick="simulateDuplicateVote()" class="px-3.5 py-2 rounded-xl bg-amber-300/15 hover:bg-amber-300/25 text-amber-200 border border-amber-300/35 text-xs font-bold transition">
-              ♻️ จำลองโหวตซ้ำ
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: RESULTS (ADMIN ONLY) -->
-    <section id="panel-results" class="tab-panel hidden space-y-6">
-      <div class="gala-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 id="results-heading" class="font-gala text-xl sm:text-2xl font-extrabold text-amber-200">ประกาศผลรางวัลอันดับ 1–3 (Top 3 Gala Podium)</h2>
-          <p id="results-sub" class="text-xs sm:text-sm text-slate-300">นับเฉพาะแถวที่ผ่านกติกา (ไม่โหวตตัวเอง และไม่โหวตซ้ำ)</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border transition"></button>
-          <button id="btn-toggle-peek" type="button" onclick="toggleHostPeek()" class="px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-300/30 text-amber-200 font-bold text-xs sm:text-sm transition"></button>
-        </div>
       </div>
 
-      <div id="tie-alert" class="hidden rounded-2xl bg-amber-300/15 border border-amber-300/45 p-4 text-amber-100 text-sm font-semibold"></div>
-
-      <div id="results-locked-card" class="gala-card rounded-3xl p-10 text-center">
-        <div class="text-5xl mb-3">🥂</div>
-        <h3 id="results-locked-title" class="font-gala text-xl font-extrabold text-amber-200">ยังไม่เปิดประกาศผลบนเวที</h3>
-        <p id="results-locked-desc" class="text-sm text-slate-300 mt-1">กดเปิด Results_Open หรือเปิดโหมดแอบดูสำหรับพิธีกรเพื่อตรวจอันดับ 1–3</p>
-      </div>
-
-      <div id="results-content" class="hidden space-y-6">
-        <div id="podium-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end"></div>
-
-        <div class="gala-card rounded-3xl p-5 sm:p-6">
-          <h3 id="leaderboard-heading" class="text-lg font-extrabold text-amber-200 mb-3">ตารางคะแนนรวม (Leaderboard)</h3>
-          <div class="overflow-x-auto rounded-2xl gala-table-wrap">
-            <table class="w-full text-left text-xs sm:text-sm tabular-nums">
-              <thead class="font-bold">
-                <tr>
-                  <th id="th-lb-rank" class="py-3 px-4">อันดับ</th>
-                  <th class="py-3 px-4">User_ID</th>
-                  <th id="th-lb-name" class="py-3 px-4">ชื่อ-สกุล</th>
-                  <th id="th-lb-name-en" class="py-3 px-4">English Name</th>
-                  <th id="th-lb-dept" class="py-3 px-4">กลุ่มสาระการเรียนรู้/กลุ่มงาน</th>
-                  <th id="th-lb-costume" class="py-3 px-4">อาชีพในฝัน</th>
-                  <th id="th-lb-score" class="py-3 px-4 text-right">คะแนน (Score)</th>
-                </tr>
-              </thead>
-              <tbody id="leaderboard-tbody" class="text-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: ADMIN / TABLES (ADMIN ONLY) -->
-    <section id="panel-admin" class="tab-panel hidden space-y-6">
-      <div class="gala-card rounded-3xl p-5 sm:p-6">
-        <h2 id="admin-heading" class="text-lg sm:text-xl font-extrabold text-amber-200 mb-4">สวิตช์ควบคุมระบบ (Settings) &amp; ส่งออกข้อมูล</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-          <button id="toggle-checkin" type="button" onclick="toggleSetting('CheckIn_Open')" class="p-4 rounded-2xl border text-left transition"></button>
-          <button id="toggle-voting" type="button" onclick="toggleSetting('Voting_Open')" class="p-4 rounded-2xl border text-left transition"></button>
-          <button id="toggle-results" type="button" onclick="toggleSetting('Results_Open')" class="p-4 rounded-2xl border text-left transition"></button>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-export-users" type="button" onclick="exportCSV('users')" class="px-4 py-2.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-amber-300/25 text-amber-100 font-bold text-xs sm:text-sm transition">⬇️ Export Users CSV</button>
-          <button id="btn-export-votes" type="button" onclick="exportCSV('votes')" class="px-4 py-2.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-amber-300/25 text-amber-100 font-bold text-xs sm:text-sm transition">⬇️ Export Votes CSV</button>
-          <button id="btn-export-top3" type="button" onclick="exportCSV('top3')" class="px-4 py-2.5 rounded-xl gala-btn-gold font-extrabold text-xs sm:text-sm transition">⬇️ Export Top3 CSV</button>
-          <button id="btn-export-json" type="button" onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-300/35 text-indigo-100 font-bold text-xs sm:text-sm transition">⬇️ Export JSON</button>
-        </div>
-      </div>
-
-      <div class="gala-card rounded-3xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h3 id="audit-heading" class="text-lg font-extrabold text-amber-200">ตรวจสอบผลโหวต (Valid_Votes Audit)</h3>
-            <p id="audit-sub" class="text-xs sm:text-sm text-slate-300">แยกสถานะแถวที่ผ่านกติกา กับแถวที่ถูกตัดสิทธิ์ (โหวตตัวเอง / โหวตซ้ำ)</p>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-filter="all" onclick="setAuditFilter('all')" class="audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border">ทั้งหมด</button>
-            <button type="button" data-filter="valid" onclick="setAuditFilter('valid')" class="audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border">ผ่านกติกา</button>
-            <button type="button" data-filter="self" onclick="setAuditFilter('self')" class="audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border">โหวตตัวเอง</button>
-            <button type="button" data-filter="duplicate" onclick="setAuditFilter('duplicate')" class="audit-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold border">โหวตซ้ำ</button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto rounded-2xl gala-table-wrap">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="font-bold">
+      <div class="card">
+        <h2 id="rosterTitle">Registered Attendees</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <th class="py-3 px-3.5">Vote_ID</th>
-                <th id="th-audit-time" class="py-3 px-3.5">เวลา</th>
-                <th id="th-audit-voter" class="py-3 px-3.5">ผู้โหวต</th>
-                <th id="th-audit-nominee" class="py-3 px-3.5">ผู้ถูกโหวต</th>
-                <th id="th-audit-status" class="py-3 px-3.5">สถานะ</th>
-                <th id="th-audit-reason" class="py-3 px-3.5">เหตุผล</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Costume</th>
               </tr>
             </thead>
-            <tbody id="audit-tbody" class="text-slate-200"></tbody>
+            <tbody id="usersTbody"></tbody>
           </table>
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- Confirm Reset Modal -->
-  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="gala-card rounded-3xl max-w-md w-full p-6">
-      <h3 id="reset-modal-title" class="text-xl font-extrabold text-rose-300">ยืนยันการรีเซ็ตข้อมูลทั้งหมด?</h3>
-      <p id="reset-modal-desc" class="text-sm text-slate-300 mt-2">
-        การดำเนินการนี้จะลบรายชื่อผู้ลงทะเบียน (Users) และผลโหวต (Votes) ทั้งหมดในเบราว์เซอร์นี้ ไม่สามารถย้อนกลับได้
-      </p>
-      <div class="mt-5 flex justify-end gap-2">
-        <button id="btn-modal-cancel" type="button" onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">ยกเลิก</button>
-        <button id="btn-modal-confirm" type="button" onclick="confirmResetDemo()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">ยืนยันลบทั้งหมด</button>
+    <!-- Tab 2: Vote -->
+    <section id="panel-vote" class="grid2 hidden">
+      <div class="card">
+        <h2>Cast Your Vote</h2>
+        <form id="voteForm">
+          <div class="field">
+            <label for="voterSelect">ผู้ลงคะแนน (Voter)</label>
+            <select id="voterSelect" required></select>
+          </div>
+          <div class="field">
+            <label for="nomineeSelect">ผู้เข้าชิงที่ต้องการโหวต (Nominee)</label>
+            <select id="nomineeSelect" required></select>
+          </div>
+          <div class="field">
+            <label for="reason">เหตุผล / คำชม (Optional)</label>
+            <textarea id="reason" rows="3" placeholder="ความคิดสร้างสรรค์ของชุด..."></textarea>
+          </div>
+          <button class="primary" type="submit">ส่งคะแนนโหวต (Submit Vote)</button>
+        </form>
       </div>
-    </div>
-  </div>
 
-  <!-- Admin Password Modal -->
-  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="gala-card rounded-3xl max-w-md w-full p-6">
-      <div class="flex items-center justify-between gap-2">
-        <h3 id="admin-modal-title" class="text-xl font-extrabold text-amber-200">เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h3>
-        <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-amber-200 font-bold px-2 py-1 rounded-lg">✕</button>
+      <div class="card">
+        <h3>Voting Rules</h3>
+        <p class="muted">• ต้องลงชื่อเข้างานก่อนจึงจะมีรายชื่อให้เลือก</p>
+        <p class="muted">• ห้ามโหวตให้ตนเอง (Self-vote = Invalid)</p>
+        <p class="muted">• นับคะแนนถูกต้องเพียง 1 สิทธิ์ต่อผู้ลงคะแนน (Duplicate = Invalid)</p>
       </div>
-      <p id="admin-modal-desc" class="text-sm text-slate-300 mt-2">
-        กรอกรหัสผ่านผู้ดูแลระบบเพื่อปลดล็อกหน้าประกาศผล 1–3 และทีมงาน/ตาราง
-      </p>
-      <form id="admin-pin-form" onsubmit="handleAdminLoginSubmit(event)" class="mt-4 space-y-3">
-        <div>
-          <label for="admin-pin-input" id="admin-pin-label" class="block text-xs font-bold text-slate-200 mb-1">รหัสผ่านผู้ดูแลระบบ / Admin Password</label>
-          <div class="relative flex items-center">
-            <input id="admin-pin-input" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl gala-input px-4 py-2.5 pr-12 text-sm font-mono tracking-wider" />
-            <button id="btn-toggle-password-vis" type="button" onclick="toggleAdminPasswordVisibility()" aria-label="แสดงหรือซ่อนรหัสผ่าน" class="absolute right-2.5 px-2 py-1 rounded-lg text-slate-300 hover:text-amber-200">
-              <span aria-hidden="true">👁️</span>
-            </button>
+    </section>
+
+    <!-- Tab 3: Results -->
+    <section id="panel-results" class="card hidden">
+      <h2>Top 3 Leaderboard</h2>
+      <div class="podium" id="podium"></div>
+    </section>
+
+    <!-- Tab 4: Admin -->
+    <section id="panel-admin" class="hidden">
+      <div class="card" style="margin-bottom: 16px;">
+        <h2>Admin Controls</h2>
+        <div class="switches">
+          <button class="ghost" type="button" id="toggleCheckIn">Toggle CheckIn_Open</button>
+          <button class="ghost" type="button" id="toggleVoting">Toggle Voting_Open</button>
+          <button class="ghost" type="button" id="toggleResults">Toggle Results_Open</button>
+          <button class="ghost" type="button" id="exportUsersBtn">Export Users CSV</button>
+          <button class="ghost" type="button" id="exportVotesBtn">Export Votes CSV</button>
+          <button class="ghost" type="button" id="exportJsonBtn">Export JSON</button>
+          <button class="danger" type="button" id="resetAllBtn">Reset All Data</button>
+        </div>
+        <p class="muted" id="adminMeta">Authenticated as Admin</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Leaderboard</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rank</th><th>ID</th><th>Name</th><th>Dept</th><th>Score</th></tr></thead>
+              <tbody id="leaderboardTbody"></tbody>
+            </table>
           </div>
         </div>
-        <div class="mt-5 flex justify-end gap-2">
-          <button type="button" onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">ยกเลิก</button>
-          <button type="submit" class="px-4 py-2.5 rounded-xl gala-btn-gold font-extrabold text-sm">เข้าสู่ระบบ</button>
+        <div class="card">
+          <h3>Votes & Audit</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Vote ID</th><th>Voter</th><th>Nominee</th><th>Status</th><th>Reason</th></tr></thead>
+              <tbody id="votesTbody"></tbody>
+            </table>
+          </div>
         </div>
-      </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h3 style="margin-top: 0;">เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h3>
+      <p class="muted">กรอกรหัสผ่านผู้ดูแลระบบเพื่อปลดล็อกหน้าประกาศผล 1–3 และทีมงาน/ตาราง</p>
+      <div class="field">
+        <label for="adminPassInput">รหัสผ่านผู้ดูแลระบบ / Admin Password</label>
+        <input id="adminPassInput" type="password" autocomplete="off" placeholder="Hr12345" />
+      </div>
+      <div class="toolbar" style="justify-content: flex-end;">
+        <button class="ghost" type="button" id="cancelAdminBtn">ยกเลิก</button>
+        <button class="primary" type="button" id="confirmAdminBtn">เข้าสู่ระบบ</button>
+      </div>
     </div>
   </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxak7SsRZxeVnXYm86Y2ny1BGb7q6QqezvLwFEug8Mu9SDVcEqvo6X2wKj78r8UWZ9z/exec';
     const ADMIN_PASS = 'Hr12345';
-    const STORAGE_KEY = 'dream_career_gala_state_v8';
-    const SESSION_ADMIN_KEY = 'dream_career_gala_admin_v8';
+    const STORAGE_KEY = 'dream_career_gala_v8_cache';
 
-    const DEPARTMENTS = [
-      'ภาษาไทย (Thai)',
-      'คณิตศาสตร์ (Mathematics)',
-      'วิทยาศาสตร์และเทคโนโลยี (Science & Tech)',
-      'สังคมศึกษา ศาสนา และวัฒนธรรม (Social Studies)',
-      'สุขศึกษาและพลศึกษา (Health & PE)',
-      'ศิลปะ (Arts)',
-      'การงานอาชีพ (Careers)',
-      'ภาษาต่างประเทศ (Foreign Languages)',
-      'บริหาร / สำนักงาน / สนับสนุน (Admin & Support)'
-    ];
-
-    const DEMO_USERS = [
-      { id: 'U001', name: 'เมย์ สุขใจ', nameEn: 'May Sukjai', dept: DEPARTMENTS[0], costume: 'คุณหมอ' },
-      { id: 'U002', name: 'ก้องภพ ใจดี', nameEn: 'Kongpop Jaidee', dept: DEPARTMENTS[1], costume: 'นักบินอวกาศ' },
-      { id: 'U003', name: 'อารียา แสงทอง', nameEn: 'Areeya Saengthong', dept: DEPARTMENTS[7], costume: 'Chef' }
-    ];
-
-    const I18N = {
-      th: {
-        ribbon: 'NEW YEAR GALA · 2026',
-        title: 'Dream Career Gala · งานเลี้ยงปีใหม่',
-        subtitle: 'ระบบโหวตชุดธีม "อาชีพในฝัน" — ลงชื่อด้วยรหัสอัตโนมัติ เลือกกลุ่มสาระฯ แล้วโหวตผู้ที่ชอบ 1 คน (ห้ามโหวตตัวเอง)',
-        adminLogin: 'Admin Login',
-        adminLock: 'Admin Lock',
-        statusCheckin: 'ลงชื่อ',
-        statusVoting: 'โหวต',
-        statusResults: 'ประกาศผล',
-        open: 'OPEN',
-        closed: 'CLOSED',
-        kpiUsers: 'ลงชื่อแล้ว (Users)',
-        kpiVotes: 'โหวตทั้งหมด (Votes)',
-        kpiValid: 'ผ่านกติกา (Valid)',
-        kpiInvalid: 'ถูกตัดสิทธิ์ (Invalid)',
-        tabCheckin: '1. ลงชื่อเข้างาน',
-        tabVote: '2. โหวตชุด',
-        tabResults: '3. ประกาศผล 1–3',
-        tabAdmin: '4. ทีมงาน / ตาราง',
-        lockedTitle: 'เฉพาะผู้ดูแลระบบ (Admin Only)',
-        lockedDesc: 'หน้าประกาศผล 1–3 และทีมงาน/ตารางถูกซ่อนจากผู้เข้าร่วมงานทั่วไป กรุณาเข้าสู่ระบบ Admin เพื่อดูข้อมูล',
-        lockedLoginBtn: '🔓 เข้าสู่ระบบ Admin',
-        backCheckin: '← กลับไปหน้าลงชื่อ',
-        checkinHeading: 'ลงชื่อเข้างาน (Users)',
-        checkinSub: 'สร้างรหัสอัตโนมัติเพื่อใช้กันโหวตตัวเองและโหวตซ้ำ',
-        labelName: 'ชื่อ-สกุล (ภาษาไทย)',
-        hintName: 'หากเป็นครูต่างชาติ สามารถกรอกชื่อภาษาอังกฤษลงในช่องนี้ได้เช่นกัน',
-        labelNameEn: 'ชื่อ-สกุล ภาษาอังกฤษ (English Full Name)',
-        labelDept: 'กลุ่มสาระการเรียนรู้/กลุ่มงาน',
-        labelCostume: 'อาชีพในฝัน',
-        btnCheckin: '✨ ลงชื่อเข้างาน',
-        btnSeed: '🎲 เติมข้อมูลตัวอย่าง',
-        btnReset: '🗑️ รีเซ็ต',
-        usersHeading: 'รายชื่อผู้เข้าร่วมงาน',
-        usersSub: 'ใช้เป็นฐานรายชื่อสำหรับโหวตและกันการโหวตตัวเอง',
-        thName: 'ชื่อ-สกุล',
-        thNameEn: 'English Name',
-        thDept: 'กลุ่มสาระการเรียนรู้/กลุ่มงาน',
-        thCostume: 'อาชีพในฝัน',
-        thDelete: 'ลบ',
-        voteHeading: 'โหวตชุดยอดเยี่ยม (Votes)',
-        voteSub: 'เลือกกลุ่มสาระฯ ของผู้ที่ต้องการโหวตก่อน แล้วค่อยเลือกชื่อ-สกุล (ห้ามโหวตตัวเอง)',
-        voteClosedTitle: '⏳ รอ Admin เปิดโหวตหลังจากลงทะเบียนเสร็จ',
-        voteClosedDesc: 'การโหวตชุดจะเปิดให้ลงคะแนนภายหลังโดยผู้ดูแลระบบ (Voting_Open) เมื่อผู้เข้าร่วมงานลงทะเบียนเรียบร้อยแล้ว',
-        labelVoter: 'ผู้โหวต (Voter)',
-        labelNomineeDept: 'กลุ่มสาระฯ ของผู้ถูกโหวต',
-        labelNominee: 'คนที่คุณโหวตให้ (Nominee)',
-        labelReason: 'เหตุผลสั้น ๆ (ไม่บังคับ)',
-        btnVote: '🥂 ยืนยันการโหวต',
-        resultsHeading: 'ประกาศผลรางวัลอันดับ 1–3 (Top 3 Gala Podium)',
-        resultsSub: 'นับเฉพาะแถวที่ผ่านกติกา (ไม่โหวตตัวเอง และไม่โหวตซ้ำ)',
-        resultsLockedTitle: 'ยังไม่เปิดประกาศผลบนเวที',
-        resultsLockedDesc: 'กดเปิด Results_Open หรือเปิดโหมดแอบดูสำหรับพิธีกรเพื่อตรวจอันดับ 1–3',
-        leaderboardHeading: 'ตารางคะแนนรวม (Leaderboard)',
-        adminHeading: 'สวิตช์ควบคุมระบบ (Settings) & ส่งออกข้อมูล',
-        auditHeading: 'ตรวจสอบผลโหวต (Valid_Votes Audit)',
-        auditSub: 'แยกสถานะแถวที่ผ่านกติกา กับแถวที่ถูกตัดสิทธิ์ (โหวตตัวเอง / โหวตซ้ำ)',
-        adminUnlockedTitle: 'Admin Unlocked',
-        adminUnlockedDesc: 'เข้าสู่ระบบผู้ดูแลระบบสำเร็จแล้ว',
-        wrongPin: 'รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง',
-        settingSyncFail: 'ส่งคำสั่งแล้วแต่ค่าในชีตยังไม่เปลี่ยน — ตรวจ doPost (action: setSetting) และ Deploy เวอร์ชันใหม่ใน Apps Script',
-        peekOn: '👁️ ซ่อนโหมดพิธีกร',
-        peekOff: '👁️ พิธีกรแอบดูผล'
-      },
-      en: {
-        ribbon: 'NEW YEAR GALA · 2026',
-        title: 'Dream Career Gala · New Year Party',
-        subtitle: 'Dream Career costume voting — auto ID check-in, pick department, and cast 1 vote (no self-voting).',
-        adminLogin: 'Admin Login',
-        adminLock: 'Admin Lock',
-        statusCheckin: 'Check-in',
-        statusVoting: 'Voting',
-        statusResults: 'Results',
-        open: 'OPEN',
-        closed: 'CLOSED',
-        kpiUsers: 'Registered (Users)',
-        kpiVotes: 'Total Votes',
-        kpiValid: 'Valid Votes',
-        kpiInvalid: 'Invalid Votes',
-        tabCheckin: '1. Check-in',
-        tabVote: '2. Vote',
-        tabResults: '3. Top 3 Results',
-        tabAdmin: '4. Admin / Tables',
-        lockedTitle: 'Admin Only',
-        lockedDesc: 'Top 3 Results and Admin tables are hidden from guests. Sign in as Admin to continue.',
-        lockedLoginBtn: '🔓 Admin Login',
-        backCheckin: '← Back to Check-in',
-        checkinHeading: 'Attendee Check-in (Users)',
-        checkinSub: 'Generates an ID automatically to prevent self-votes and duplicates.',
-        labelName: 'Full Name (Thai)',
-        hintName: 'International teachers may enter their English name here as well.',
-        labelNameEn: 'English Full Name',
-        labelDept: 'Department / Group',
-        labelCostume: 'Dream Career Costume',
-        btnCheckin: '✨ Check In',
-        btnSeed: '🎲 Seed Demo Data',
-        btnReset: '🗑️ Reset',
-        usersHeading: 'Registered Attendees',
-        usersSub: 'Used for voting dropdowns and self-vote validation.',
-        thName: 'Name',
-        thNameEn: 'English Name',
-        thDept: 'Department',
-        thCostume: 'Costume',
-        thDelete: 'Delete',
-        voteHeading: 'Best Costume Vote (Votes)',
-        voteSub: 'Select the nominee department first, then pick a person (no self-voting).',
-        voteClosedTitle: '⏳ Waiting for Admin to open voting',
-        voteClosedDesc: 'Voting will open once registration is ready (Voting_Open).',
-        labelVoter: 'Voter',
-        labelNomineeDept: 'Nominee Department',
-        labelNominee: 'Nominee',
-        labelReason: 'Short Reason (Optional)',
-        btnVote: '🥂 Submit Vote',
-        resultsHeading: 'Top 3 Gala Podium',
-        resultsSub: 'Counts valid rows only (no self-votes or duplicates).',
-        resultsLockedTitle: 'Results are not open yet',
-        resultsLockedDesc: 'Enable Results_Open or toggle Host Peek to preview rankings.',
-        leaderboardHeading: 'Leaderboard',
-        adminHeading: 'System Controls (Settings) & Exports',
-        auditHeading: 'Valid_Votes Audit',
-        auditSub: 'Separates valid votes from invalid rows (self-vote / duplicate).',
-        adminUnlockedTitle: 'Admin Unlocked',
-        adminUnlockedDesc: 'Admin access granted.',
-        wrongPin: 'Invalid admin password.',
-        settingSyncFail: 'Request sent, but sheet value did not update — check Apps Script doPost (setSetting) and redeploy.',
-        peekOn: '👁️ Hide Host Peek',
-        peekOff: '👁️ Host Peek'
-      }
-    };
-
-    let state = {
+    const state = {
       lang: 'th',
-      activeTab: 'checkin',
-      auditFilter: 'all',
-      hostPeek: false,
+      isAdmin: false,
       settings: { CheckIn_Open: true, Voting_Open: false, Results_Open: false },
       users: [],
-      votes: []
+      votes: [],
+      audit: [],
+      leaderboard: [],
+      top3: [],
+      stats: { usersCount: 0, votesCount: 0, validCount: 0, invalidCount: 0 },
     };
 
-    let isAdmin = sessionStorage.getItem(SESSION_ADMIN_KEY) === '1';
-
-    function loadLocalState() {
+    function loadCache() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...state,
-            ...parsed,
-            settings: { ...state.settings, ...(parsed.settings || {}) },
-            users: Array.isArray(parsed.users) ? parsed.users : [],
-            votes: Array.isArray(parsed.votes) ? parsed.votes : []
-          };
-        }
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+        if (Array.isArray(parsed.users)) state.users = parsed.users;
+        if (Array.isArray(parsed.votes)) state.votes = parsed.votes;
+        if (Array.isArray(parsed.leaderboard)) state.leaderboard = parsed.leaderboard;
+        if (Array.isArray(parsed.top3)) state.top3 = parsed.top3;
+        if (parsed.stats) state.stats = { ...state.stats, ...parsed.stats };
       } catch (_) {}
     }
 
-    function saveLocalState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    function saveCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          settings: state.settings,
+          users: state.users,
+          votes: state.votes,
+          leaderboard: state.leaderboard,
+          top3: state.top3,
+          stats: state.stats,
+        }));
+      } catch (_) {}
     }
 
-    function showMessage(title, text, tone = 'info') {
-      const banner = document.getElementById('message-banner');
-      const icon = document.getElementById('message-icon');
-      const titleEl = document.getElementById('message-title');
-      const textEl = document.getElementById('message-text');
-      if (!banner) return;
-      const tones = {
-        info: ['✨', 'border-amber-300/40'],
-        success: ['✅', 'border-emerald-400/50'],
-        warn: ['⚠️', 'border-amber-400/60'],
-        error: ['⛔', 'border-rose-400/60']
-      };
-      const [emoji, borderCls] = tones[tone] || tones.info;
-      banner.className = `mb-6 rounded-2xl border p-4 flex items-start justify-between gap-4 gala-card ${borderCls}`;
-      icon.textContent = emoji;
-      titleEl.textContent = title;
-      textEl.textContent = text;
-      banner.classList.remove('hidden');
+    function showBanner(msg, type = 'ok') {
+      const el = document.getElementById('banner');
+      document.getElementById('bannerText').textContent = msg;
+      el.className = `banner show ${type}`;
     }
 
-    function hideMessage() {
-      document.getElementById('message-banner')?.classList.add('hidden');
+    function hideBanner() {
+      document.getElementById('banner').className = 'banner';
     }
 
-    function setLanguage(lang) {
-      state.lang = lang === 'en' ? 'en' : 'th';
-      document.documentElement.lang = state.lang;
-      saveLocalState();
-      renderAll();
+    function normalizeUser(u) {
+      const id = String(u.User_ID || u.id || '').trim();
+      const nameTh = String(u.Name_TH || u.Name || u.name || '').trim();
+      const nameEn = String(u.Name_EN || u.nameEn || '').trim();
+      const dept = String(u.Department || u.dept || '').trim();
+      const costume = String(u.Costume || u.Costume_Title || u.costume || '').trim();
+      return { User_ID: id, Name: nameTh, Name_TH: nameTh, Name_EN: nameEn, Department: dept, Costume: costume, Costume_Title: costume };
     }
 
-    function handleAdminAuthClick() {
-      if (isAdmin) {
-        isAdmin = false;
-        sessionStorage.removeItem(SESSION_ADMIN_KEY);
-        if (state.activeTab === 'results' || state.activeTab === 'admin') state.activeTab = 'checkin';
-        renderAll();
-        return;
-      }
-      openAdminModal();
+    function withAdminAuth(payload = {}) {
+      const needsAdmin = payload.action === 'setSetting' || payload.action === 'resetAll' || state.isAdmin;
+      const pass = String(payload.adminPassword || payload.adminPass || (needsAdmin ? ADMIN_PASS : '')).trim();
+      return pass ? { ...payload, adminPass: pass, adminPassword: pass } : payload;
     }
 
-    function openAdminModal() {
-      const modal = document.getElementById('admin-modal');
-      const input = document.getElementById('admin-pin-input');
-      if (!modal || !input) return;
-      input.type = 'password';
-      input.value = '';
-      modal.classList.remove('hidden');
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeAdminModal() {
-      document.getElementById('admin-modal')?.classList.add('hidden');
-    }
-
-    function toggleAdminPasswordVisibility() {
-      const input = document.getElementById('admin-pin-input');
-      if (input) input.type = input.type === 'password' ? 'text' : 'password';
-    }
-
-    function handleAdminLoginSubmit(event) {
-      event.preventDefault();
-      const t = I18N[state.lang];
-      const pin = document.getElementById('admin-pin-input')?.value || '';
-      if (pin !== ADMIN_PASS) {
-        showMessage('Admin', t.wrongPin, 'error');
-        return;
-      }
-      isAdmin = true;
-      sessionStorage.setItem(SESSION_ADMIN_KEY, '1');
-      closeAdminModal();
-      renderAll();
-      showMessage(t.adminUnlockedTitle, t.adminUnlockedDesc, 'success');
-    }
-
-    async function postToApi(payload) {
-      return fetch(API_URL, {
+    async function postToApi(payload = {}) {
+      const body = withAdminAuth(payload);
+      const res = await fetch(API_URL, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(body),
       });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        return { ok: false, error: 'Invalid JSON response from Apps Script' };
+      }
     }
 
-    async function syncFromServer(silent = true) {
+    async function syncFromServer(silent = false) {
+      const badge = document.getElementById('syncBadge');
+      badge.textContent = 'Sync: syncing...';
       try {
-        const res = await fetch(`${API_URL}?action=bootstrap&_=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return null;
+        const sep = API_URL.includes('?') ? '&' : '?';
+        const adminQuery = state.isAdmin
+          ? `&adminPassword=${encodeURIComponent(ADMIN_PASS)}&adminPass=${encodeURIComponent(ADMIN_PASS)}`
+          : '';
+        const url = `${API_URL}${sep}action=bootstrap&_t=${Date.now()}${adminQuery}`;
+        const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
-        if (!data || data.ok === false) return null;
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || 'Sync failed');
+        }
 
-        if (Array.isArray(data.users)) {
-          state.users = data.users.map((u, idx) => ({
-            id: String(u.User_ID || u.id || `U${String(idx + 1).padStart(3, '0')}`),
-            name: String(u.Name_TH || u.name || ''),
-            nameEn: String(u.Name_EN || u.nameEn || ''),
-            dept: String(u.Department || u.dept || DEPARTMENTS[0]),
-            costume: String(u.Costume || u.costume || '')
-          }));
+        if (data.settings) state.settings = { ...state.settings, ...data.settings };
+        if (Array.isArray(data.users)) state.users = data.users.map(normalizeUser);
+        if (state.isAdmin && Array.isArray(data.votes)) state.votes = data.votes;
+        if (Array.isArray(data.audit)) state.audit = data.audit;
+        if (Array.isArray(data.leaderboard)) state.leaderboard = data.leaderboard;
+        if (Array.isArray(data.top3)) state.top3 = data.top3;
+        if (data.stats) {
+          state.stats = { ...state.stats, ...data.stats };
+        } else {
+          state.stats.usersCount = state.users.length;
         }
-        if (Array.isArray(data.votes)) {
-          state.votes = data.votes.map((v, idx) => ({
-            id: String(v.Vote_ID || v.id || `V${String(idx + 1).padStart(3, '0')}`),
-            time: String(v.Timestamp || v.time || ''),
-            voterId: String(v.Voter_ID || v.voterId || ''),
-            nomineeId: String(v.Nominee_ID || v.nomineeId || ''),
-            reason: String(v.Reason || v.reason || '')
-          }));
-        }
-        if (data.settings && typeof data.settings === 'object') {
-          const toBool = (val, fallback) => {
-            if (typeof val === 'boolean') return val;
-            if (typeof val === 'string') return ['true', 'open', '1', 'yes'].includes(val.trim().toLowerCase());
-            return fallback;
-          };
-          state.settings = {
-            CheckIn_Open: toBool(data.settings.CheckIn_Open, state.settings.CheckIn_Open),
-            Voting_Open: toBool(data.settings.Voting_Open, state.settings.Voting_Open),
-            Results_Open: toBool(data.settings.Results_Open, state.settings.Results_Open)
-          };
-        }
-        saveLocalState();
+
+        saveCache();
         renderAll();
-        return state.settings;
+        badge.textContent = `Sync: ok (${new Date().toLocaleTimeString()})`;
       } catch (err) {
-        if (!silent) showMessage('Sync Warning', String(err?.message || err), 'warn');
-        return null;
+        badge.textContent = 'Sync: offline/cached';
+        if (!silent) showBanner(`Sync warning: ${err.message}`, 'err');
       }
     }
 
-    async function toggleSetting(key) {
-      const t = I18N[state.lang];
-      if (!isAdmin) {
-        openAdminModal();
-        return;
-      }
-      const nextVal = !Boolean(state.settings[key]);
-      state.settings[key] = nextVal;
-      saveLocalState();
-      renderAll();
-
-      try {
-        await postToApi({ action: 'setSetting', key, value: nextVal, adminPass: ADMIN_PASS });
-        await new Promise((r) => setTimeout(r, 900));
-        const serverSettings = await syncFromServer(true);
-        if (serverSettings && Boolean(serverSettings[key]) !== nextVal) {
-          showMessage(key, t.settingSyncFail, 'warn');
-        }
-      } catch (err) {
-        showMessage(key, String(err?.message || err), 'error');
-      }
+    function setBadge(id, label, open) {
+      const el = document.getElementById(id);
+      el.textContent = `${label}: ${open ? 'OPEN' : 'CLOSED'}`;
+      el.className = `badge ${open ? 'ok' : 'off'}`;
     }
 
-    function toggleHostPeek() {
-      if (!isAdmin) return openAdminModal();
-      state.hostPeek = !state.hostPeek;
-      renderResults();
+    function renderAll() {
+      setBadge('statusCheckIn', 'Check-in', Boolean(state.settings.CheckIn_Open));
+      setBadge('statusVoting', 'Voting', Boolean(state.settings.Voting_Open));
+      setBadge('statusResults', 'Results', Boolean(state.settings.Results_Open));
+
+      document.getElementById('kpiUsers').textContent = state.stats.usersCount ?? state.users.length;
+      document.getElementById('kpiVotes').textContent = state.stats.votesCount ?? state.votes.length;
+      document.getElementById('kpiValid').textContent = state.stats.validCount ?? 0;
+      document.getElementById('kpiInvalid').textContent = state.stats.invalidCount ?? 0;
+
+      const adminBtn = document.getElementById('adminBtn');
+      adminBtn.textContent = state.isAdmin ? 'Admin Lock' : 'Admin Login';
+
+      const canSeeResults = state.isAdmin || Boolean(state.settings.Results_Open);
+      document.getElementById('tabResults').classList.toggle('hidden', !canSeeResults);
+      document.getElementById('tabAdmin').classList.toggle('hidden', !state.isAdmin);
+
+      // Users table
+      const usersTbody = document.getElementById('usersTbody');
+      usersTbody.innerHTML = state.users.length
+        ? state.users.map((u) => `
+            <tr>
+              <td>${escapeHtml(u.User_ID)}</td>
+              <td>${escapeHtml(state.lang === 'en' && u.Name_EN ? u.Name_EN : u.Name_TH)}</td>
+              <td>${escapeHtml(u.Department)}</td>
+              <td>${escapeHtml(u.Costume)}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" class="muted">No attendees yet</td></tr>';
+
+      // Vote dropdowns
+      const voterSel = document.getElementById('voterSelect');
+      const nomineeSel = document.getElementById('nomineeSelect');
+      const opts = state.users.map((u) => `<option value="${escapeHtml(u.User_ID)}">${escapeHtml(u.User_ID)} - ${escapeHtml(u.Name_TH)} (${escapeHtml(u.Department)})</option>`).join('');
+      const prevVoter = voterSel.value;
+      const prevNominee = nomineeSel.value;
+      voterSel.innerHTML = `<option value="">-- เลือกผู้ลงคะแนน --</option>${opts}`;
+      nomineeSel.innerHTML = `<option value="">-- เลือกผู้เข้าชิง --</option>${opts}`;
+      if (prevVoter) voterSel.value = prevVoter;
+      if (prevNominee) nomineeSel.value = prevNominee;
+
+      // Podium
+      const podium = document.getElementById('podium');
+      const topList = state.top3.length ? state.top3 : state.leaderboard.slice(0, 3);
+      podium.innerHTML = topList.length
+        ? topList.map((item, idx) => `
+            <div class="podium-item">
+              <div class="badge">#${idx + 1}</div>
+              <h3 style="margin: 8px 0 4px;">${escapeHtml(item.Name || item.Name_TH || '')}</h3>
+              <div class="muted">${escapeHtml(item.Department || '')} · ${escapeHtml(item.Costume_Title || item.Costume || '')}</div>
+              <div style="font-size: 24px; font-weight: 700; margin-top: 8px; color: var(--gold);">${item.Score ?? 0} pts</div>
+            </div>
+          `).join('')
+        : '<p class="muted">No results available yet.</p>';
+
+      // Admin tables
+      const lbTbody = document.getElementById('leaderboardTbody');
+      lbTbody.innerHTML = state.leaderboard.length
+        ? state.leaderboard.map((row, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(row.User_ID)}</td>
+              <td>${escapeHtml(row.Name || row.Name_TH || '')}</td>
+              <td>${escapeHtml(row.Department || '')}</td>
+              <td>${row.Score ?? 0}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" class="muted">No data</td></tr>';
+
+      const votesSource = state.audit.length ? state.audit : state.votes;
+      const votesTbody = document.getElementById('votesTbody');
+      votesTbody.innerHTML = votesSource.length
+        ? votesSource.map((v) => `
+            <tr>
+              <td>${escapeHtml(v.Vote_ID || '')}</td>
+              <td>${escapeHtml(v.Voter_ID || '')}</td>
+              <td>${escapeHtml(v.Nominee_ID || '')}</td>
+              <td>${v.valid === false || v.Status === 'INVALID' ? 'INVALID' : 'VALID'}</td>
+              <td>${escapeHtml(v.reasonInvalid || v.Reason || '')}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" class="muted">No votes yet</td></tr>';
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      renderAll();
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function setAuditFilter(filter) {
-      state.auditFilter = filter;
-      renderAudit();
-    }
-
-    function populateDepartments() {
-      const deptSelect = document.getElementById('user-department');
-      const nomDeptSelect = document.getElementById('nominee-dept-select');
-      if (deptSelect && !deptSelect.options.length) {
-        DEPARTMENTS.forEach((d) => deptSelect.add(new Option(d, d)));
-      }
-      if (nomDeptSelect && !nomDeptSelect.options.length) {
-        nomDeptSelect.add(new Option(state.lang === 'en' ? 'All Departments' : 'ทุกกลุ่มสาระฯ', '__ALL__'));
-        DEPARTMENTS.forEach((d) => nomDeptSelect.add(new Option(d, d)));
-      }
-    }
-
-    function computeVotesAudit() {
-      const seenVoters = new Set();
-      const userMap = new Map(state.users.map((u) => [u.id, u]));
-      return state.votes.map((v) => {
-        const isSelf = v.voterId && v.voterId === v.nomineeId;
-        const isDup = v.voterId && seenVoters.has(v.voterId);
-        let status = 'valid';
-        let reasonText = v.reason || (state.lang === 'en' ? 'Valid' : 'ผ่านกติกา');
-        if (isSelf) {
-          status = 'self';
-          reasonText = state.lang === 'en' ? 'Self-vote blocked' : 'ห้ามโหวตตัวเอง';
-        } else if (isDup) {
-          status = 'duplicate';
-          reasonText = state.lang === 'en' ? 'Duplicate vote' : 'โหวตซ้ำ';
-        } else if (v.voterId) {
-          seenVoters.add(v.voterId);
-        }
-        return {
-          ...v,
-          status,
-          reasonText,
-          voter: userMap.get(v.voterId),
-          nominee: userMap.get(v.nomineeId)
-        };
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      ['checkin', 'vote', 'results', 'admin'].forEach((name) => {
+        document.getElementById(`panel-${name}`).classList.toggle('hidden', name !== tabName);
       });
     }
 
-    async function handleCheckIn(event) {
-      event.preventDefault();
-      if (!state.settings.CheckIn_Open && !isAdmin) {
-        showMessage('Check-in', state.lang === 'en' ? 'Check-in is closed.' : 'ปิดลงชื่อชั่วคราว', 'warn');
-        return;
-      }
-      const name = document.getElementById('user-name').value.trim();
-      const nameEn = document.getElementById('user-name-en').value.trim();
-      const dept = document.getElementById('user-department').value;
-      const costume = document.getElementById('user-costume').value.trim();
-      if (!name || !nameEn || !costume) return;
-
-      const nextNum = state.users.length + 1;
-      const id = `U${String(nextNum).padStart(3, '0')}`;
-      const newUser = { id, name, nameEn, dept, costume };
-      state.users.push(newUser);
-      saveLocalState();
-      document.getElementById('checkin-form').reset();
-      renderAll();
-
-      try {
-        await postToApi({ action: 'checkin', user: newUser });
-        setTimeout(() => syncFromServer(true), 1000);
-      } catch (_) {}
-    }
-
-    function deleteUser(id) {
-      if (!isAdmin) return openAdminModal();
-      state.users = state.users.filter((u) => u.id !== id);
-      saveLocalState();
-      renderAll();
-    }
-
-    function seedDemoData() {
-      const existingIds = new Set(state.users.map((u) => u.id));
-      DEMO_USERS.forEach((u) => { if (!existingIds.has(u.id)) state.users.push({ ...u }); });
-      saveLocalState();
-      renderAll();
-    }
-
-    function openResetModal() { document.getElementById('reset-modal')?.classList.remove('hidden'); }
-    function closeResetModal() { document.getElementById('reset-modal')?.classList.add('hidden'); }
-    function confirmResetDemo() {
-      state.users = [];
-      state.votes = [];
-      saveLocalState();
-      closeResetModal();
-      renderAll();
-    }
-
-    function onVoterChange() {
-      const voterId = document.getElementById('voter-select')?.value || '';
-      const hint = document.getElementById('voter-status-hint');
-      const alreadyVoted = state.votes.some((v) => v.voterId === voterId);
-      if (!hint) return;
-      if (!voterId) hint.textContent = '';
-      else if (alreadyVoted) hint.textContent = state.lang === 'en' ? 'This user has already voted.' : 'ผู้ใช้นี้โหวตไปแล้ว';
-      else hint.textContent = state.lang === 'en' ? 'Eligible to vote.' : 'พร้อมโหวต 1 สิทธิ์';
-    }
-
-    function onNomineeDepartmentChange() {
-      const dept = document.getElementById('nominee-dept-select')?.value || '__ALL__';
-      const sel = document.getElementById('nominee-select');
-      if (!sel) return;
-      const current = sel.value;
-      sel.innerHTML = '';
-      const list = dept === '__ALL__' ? state.users : state.users.filter((u) => u.dept === dept);
-      list.forEach((u) => sel.add(new Option(`${u.id} · ${u.name} (${u.costume})`, u.id)));
-      if (current && [...sel.options].some((o) => o.value === current)) sel.value = current;
-    }
-
-    async function handleVoteSubmit(event) {
-      event.preventDefault();
-      if (!state.settings.Voting_Open && !isAdmin) {
-        showMessage('Voting', I18N[state.lang].voteClosedTitle, 'warn');
-        return;
-      }
-      const voterId = document.getElementById('voter-select').value;
-      const nomineeId = document.getElementById('nominee-select').value;
-      const reason = document.getElementById('vote-reason').value.trim();
-      if (!voterId || !nomineeId) return;
-
-      const vote = {
-        id: `V${String(state.votes.length + 1).padStart(3, '0')}`,
-        time: new Date().toLocaleTimeString('th-TH'),
-        voterId,
-        nomineeId,
-        reason
-      };
-      state.votes.push(vote);
-      saveLocalState();
-      document.getElementById('vote-reason').value = '';
-      renderAll();
-
-      try {
-        await postToApi({ action: 'vote', vote });
-        setTimeout(() => syncFromServer(true), 1000);
-      } catch (_) {}
-    }
-
-    function simulateSelfVote() {
-      const u = state.users[0];
-      if (!u) return;
-      state.votes.push({ id: `V${state.votes.length + 1}`, time: new Date().toLocaleTimeString('th-TH'), voterId: u.id, nomineeId: u.id, reason: 'Demo self' });
-      saveLocalState();
-      renderAll();
-    }
-
-    function simulateDuplicateVote() {
-      if (state.users.length < 2) return;
-      state.votes.push({ id: `V${state.votes.length + 1}`, time: new Date().toLocaleTimeString('th-TH'), voterId: state.users[0].id, nomineeId: state.users[1].id, reason: 'Demo dup' });
-      saveLocalState();
-      renderAll();
-    }
-
-    function renderBadgesAndButtons() {
-      const t = I18N[state.lang];
-      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-
-      setText('gala-ribbon-badge', t.ribbon);
-      setText('app-title', t.title);
-      setText('app-subtitle', t.subtitle);
-      setText('admin-auth-icon', isAdmin ? '🔓' : '🔐');
-      setText('admin-auth-label', isAdmin ? t.adminLock : t.adminLogin);
-      setText('lang-btn-th', 'TH');
-      setText('lang-btn-en', 'EN');
-      document.getElementById('lang-btn-th')?.classList.toggle('gala-btn-gold', state.lang === 'th');
-      document.getElementById('lang-btn-en')?.classList.toggle('gala-btn-gold', state.lang === 'en');
-
-      const paintBadge = (id, label, open) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const status = open ? t.open : t.closed;
-        el.className = `px-3 py-2 rounded-2xl text-xs sm:text-sm font-semibold border flex items-center gap-2 ${open ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-slate-900/70 border-slate-600/50 text-slate-300'}`;
-        el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${open ? 'bg-emerald-400' : 'bg-slate-400'}"></span><span>${label}: ${status}</span>`;
-      };
-      paintBadge('badge-checkin', t.statusCheckin, state.settings.CheckIn_Open);
-      paintBadge('badge-voting', t.statusVoting, state.settings.Voting_Open);
-      paintBadge('badge-results', t.statusResults, state.settings.Results_Open);
-
-      setText('kpi-users-label', t.kpiUsers);
-      setText('kpi-votes-label', t.kpiVotes);
-      setText('kpi-valid-label', t.kpiValid);
-      setText('kpi-invalid-label', t.kpiInvalid);
-      setText('tab-label-checkin', t.tabCheckin);
-      setText('tab-label-vote', t.tabVote);
-      setText('tab-label-results', t.tabResults);
-      setText('tab-label-admin', t.tabAdmin);
-
-      document.querySelectorAll('[data-tab="results"], [data-tab="admin"]').forEach((btn) => {
-        btn.classList.toggle('hidden', !isAdmin);
-      });
-      document.getElementById('main-nav')?.classList.toggle('grid-cols-4', isAdmin);
-      document.getElementById('main-nav')?.classList.toggle('grid-cols-2', !isAdmin);
-
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        const active = btn.dataset.tab === state.activeTab;
-        btn.classList.toggle('gala-btn-gold', active);
-        btn.classList.toggle('bg-slate-900/60', !active);
-        btn.classList.toggle('text-slate-200', !active);
-      });
-
-      const isAdminTab = state.activeTab === 'results' || state.activeTab === 'admin';
-      const lockedPanel = document.getElementById('admin-locked-panel');
-      lockedPanel?.classList.toggle('hidden', !(isAdminTab && !isAdmin));
-      document.getElementById('panel-checkin')?.classList.toggle('hidden', state.activeTab !== 'checkin');
-      document.getElementById('panel-vote')?.classList.toggle('hidden', state.activeTab !== 'vote');
-      document.getElementById('panel-results')?.classList.toggle('hidden', !(state.activeTab === 'results' && isAdmin));
-      document.getElementById('panel-admin')?.classList.toggle('hidden', !(state.activeTab === 'admin' && isAdmin));
-
-      setText('admin-locked-title', t.lockedTitle);
-      setText('admin-locked-desc', t.lockedDesc);
-      setText('btn-locked-login', t.lockedLoginBtn);
-      setText('btn-back-checkin', t.backCheckin);
-      setText('checkin-heading', t.checkinHeading);
-      setText('checkin-sub', t.checkinSub);
-      setText('label-user-name', t.labelName);
-      setText('hint-user-name', t.hintName);
-      setText('label-user-name-en', t.labelNameEn);
-      setText('label-user-department', t.labelDept);
-      setText('label-user-costume', t.labelCostume);
-      setText('btn-checkin-submit', t.btnCheckin);
-      setText('btn-seed-demo', t.btnSeed);
-      setText('btn-open-reset', t.btnReset);
-      setText('users-list-heading', t.usersHeading);
-      setText('users-list-sub', t.usersSub);
-      setText('th-users-name', t.thName);
-      setText('th-users-name-en', t.thNameEn);
-      setText('th-users-dept', t.thDept);
-      setText('th-users-costume', t.thCostume);
-      setText('th-users-delete', t.thDelete);
-      setText('vote-heading', t.voteHeading);
-      setText('vote-sub', t.voteSub);
-      setText('vote-closed-title', t.voteClosedTitle);
-      setText('vote-closed-desc', t.voteClosedDesc);
-      setText('label-voter', t.labelVoter);
-      setText('label-nominee-dept', t.labelNomineeDept);
-      setText('label-nominee', t.labelNominee);
-      setText('label-reason', t.labelReason);
-      setText('btn-vote-submit', t.btnVote);
-      setText('results-heading', t.resultsHeading);
-      setText('results-sub', t.resultsSub);
-      setText('results-locked-title', t.resultsLockedTitle);
-      setText('results-locked-desc', t.resultsLockedDesc);
-      setText('leaderboard-heading', t.leaderboardHeading);
-      setText('admin-heading', t.adminHeading);
-      setText('audit-heading', t.auditHeading);
-      setText('audit-sub', t.auditSub);
-
-      document.getElementById('vote-closed-banner')?.classList.toggle('hidden', state.settings.Voting_Open);
-
-      const paintToggle = (id, key, label) => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        const open = Boolean(state.settings[key]);
-        btn.className = `p-4 rounded-2xl border text-left transition ${open ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-100' : 'bg-slate-900/75 border-amber-300/25 text-slate-200'}`;
-        btn.innerHTML = `<div class="text-xs font-bold opacity-80">${key}</div><div class="text-base font-extrabold mt-1">${label}: ${open ? t.open : t.closed}</div>`;
-      };
-      paintToggle('toggle-checkin', 'CheckIn_Open', t.statusCheckin);
-      paintToggle('toggle-voting', 'Voting_Open', t.statusVoting);
-      paintToggle('toggle-results', 'Results_Open', t.statusResults);
-      paintToggle('btn-toggle-results', 'Results_Open', t.statusResults);
-      setText('btn-toggle-peek', state.hostPeek ? t.peekOn : t.peekOff);
-    }
-
-    function renderUsersAndSelects() {
-      const tbody = document.getElementById('users-tbody');
-      const pill = document.getElementById('users-count-pill');
-      if (pill) pill.textContent = `${state.users.length} ${state.lang === 'en' ? 'people' : 'คน'}`;
-      if (tbody) {
-        tbody.innerHTML = state.users.map((u) => `
-          <tr>
-            <td class="py-2.5 px-3.5 font-mono text-amber-200">${u.id}</td>
-            <td class="py-2.5 px-3.5 font-semibold">${u.name}</td>
-            <td class="py-2.5 px-3.5 text-slate-300">${u.nameEn}</td>
-            <td class="py-2.5 px-3.5 text-slate-300">${u.dept}</td>
-            <td class="py-2.5 px-3.5 text-amber-100">${u.costume}</td>
-            <td class="py-2.5 px-3.5 text-center"><button type="button" onclick="deleteUser('${u.id}')" class="text-rose-300 hover:text-rose-200 font-bold">✕</button></td>
-          </tr>
-        `).join('');
-      }
-
-      const voterSel = document.getElementById('voter-select');
-      if (voterSel) {
-        const cur = voterSel.value;
-        voterSel.innerHTML = '';
-        state.users.forEach((u) => voterSel.add(new Option(`${u.id} · ${u.name} (${u.dept})`, u.id)));
-        if (cur && [...voterSel.options].some((o) => o.value === cur)) voterSel.value = cur;
-      }
-      onNomineeDepartmentChange();
-      onVoterChange();
-    }
-
-    function renderResults() {
-      const audit = computeVotesAudit();
-      const valid = audit.filter((a) => a.status === 'valid');
-      const counts = new Map(state.users.map((u) => [u.id, 0]));
-      valid.forEach((v) => counts.set(v.nomineeId, (counts.get(v.nomineeId) || 0) + 1));
-
-      const ranked = [...state.users]
-        .map((u) => ({ ...u, score: counts.get(u.id) || 0 }))
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-
-      const unlocked = Boolean(state.settings.Results_Open || state.hostPeek);
-      document.getElementById('results-locked-card')?.classList.toggle('hidden', unlocked);
-      document.getElementById('results-content')?.classList.toggle('hidden', !unlocked);
-
-      const podium = document.getElementById('podium-grid');
-      if (podium) {
-        const order = [1, 0, 2];
-        const cls = ['podium-silver', 'podium-gold', 'podium-bronze'];
-        const medals = ['🥈 #2', '🥇 #1', '🥉 #3'];
-        podium.innerHTML = order.map((idx, i) => {
-          const item = ranked[idx];
-          if (!item) return '';
-          return `<div class="${cls[i]} rounded-3xl p-5 text-center"><div class="text-sm font-extrabold text-amber-200">${medals[i]}</div><div class="text-xl font-extrabold mt-1">${item.name}</div><div class="text-xs text-slate-300">${item.costume}</div><div class="text-3xl font-extrabold text-amber-200 mt-3 tabular-nums">${item.score}</div></div>`;
-        }).join('');
-      }
-
-      const lb = document.getElementById('leaderboard-tbody');
-      if (lb) {
-        lb.innerHTML = ranked.map((r, i) => `
-          <tr>
-            <td class="py-2.5 px-4 font-bold text-amber-200">${i + 1}</td>
-            <td class="py-2.5 px-4 font-mono">${r.id}</td>
-            <td class="py-2.5 px-4">${r.name}</td>
-            <td class="py-2.5 px-4">${r.nameEn}</td>
-            <td class="py-2.5 px-4">${r.dept}</td>
-            <td class="py-2.5 px-4">${r.costume}</td>
-            <td class="py-2.5 px-4 text-right font-extrabold text-amber-200">${r.score}</td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    function renderAudit() {
-      const audit = computeVotesAudit();
-      const filtered = state.auditFilter === 'all' ? audit : audit.filter((a) => a.status === state.auditFilter);
-      const tbody = document.getElementById('audit-tbody');
-      if (tbody) {
-        tbody.innerHTML = filtered.map((a) => `
-          <tr>
-            <td class="py-2.5 px-3.5 font-mono">${a.id}</td>
-            <td class="py-2.5 px-3.5 text-slate-400">${a.time || '-'}</td>
-            <td class="py-2.5 px-3.5">${a.voter ? `${a.voter.id} · ${a.voter.name}` : a.voterId}</td>
-            <td class="py-2.5 px-3.5">${a.nominee ? `${a.nominee.id} · ${a.nominee.name}` : a.nomineeId}</td>
-            <td class="py-2.5 px-3.5 font-bold ${a.status === 'valid' ? 'text-emerald-300' : 'text-rose-300'}">${a.status.toUpperCase()}</td>
-            <td class="py-2.5 px-3.5 text-slate-300">${a.reasonText}</td>
-          </tr>
-        `).join('');
-      }
-      document.querySelectorAll('.audit-filter-btn').forEach((btn) => {
-        const active = btn.dataset.filter === state.auditFilter;
-        btn.classList.toggle('gala-btn-gold', active);
-        btn.classList.toggle('bg-slate-900/70', !active);
-        btn.classList.toggle('text-slate-200', !active);
-      });
-    }
-
-    function renderKpis() {
-      const audit = computeVotesAudit();
-      const valid = audit.filter((a) => a.status === 'valid').length;
-      const invalid = audit.length - valid;
-      const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
-      set('stat-users', state.users.length);
-      set('stat-votes', audit.length);
-      set('stat-valid', valid);
-      set('stat-invalid', invalid);
-    }
-
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
+    function downloadCsv(filename, rows) {
+      const csv = rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1317,28 +558,184 @@
       URL.revokeObjectURL(url);
     }
 
-    function exportCSV(type) {
-      const rows = type === 'users'
-        ? [['User_ID', 'Name_TH', 'Name_EN', 'Department', 'Costume'], ...state.users.map((u) => [u.id, u.name, u.nameEn, u.dept, u.costume])]
-        : [['Vote_ID', 'Time', 'Voter_ID', 'Nominee_ID', 'Status', 'Reason'], ...computeVotesAudit().map((a) => [a.id, a.time, a.voterId, a.nomineeId, a.status, a.reasonText])];
-      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(`${type}-dream-career-gala.csv`, csv, 'text/csv;charset=utf-8;');
+    // Events
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'th' ? 'en' : 'th';
+      renderAll();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => syncFromServer(false));
+
+    document.getElementById('adminBtn').addEventListener('click', () => {
+      if (state.isAdmin) {
+        state.isAdmin = false;
+        switchTab('checkin');
+        renderAll();
+        showBanner('Admin locked.', 'ok');
+        return;
+      }
+      const input = document.getElementById('adminPassInput');
+      input.value = '';
+      document.getElementById('adminModal').classList.add('show');
+      input.focus();
+    });
+
+    document.getElementById('cancelAdminBtn').addEventListener('click', () => {
+      document.getElementById('adminModal').classList.remove('show');
+    });
+
+    document.getElementById('confirmAdminBtn').addEventListener('click', async () => {
+      const entered = document.getElementById('adminPassInput').value.trim();
+      if (entered !== ADMIN_PASS) {
+        showBanner('Admin: Invalid admin password.', 'err');
+        return;
+      }
+      state.isAdmin = true;
+      document.getElementById('adminModal').classList.remove('show');
+      renderAll();
+      switchTab('admin');
+      await syncFromServer(false);
+      showBanner('Admin unlocked.', 'ok');
+    });
+
+    document.getElementById('checkinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameTh = document.getElementById('nameTh').value.trim();
+      const nameEn = document.getElementById('nameEn').value.trim();
+      const dept = document.getElementById('dept').value.trim();
+      const costume = document.getElementById('costume').value.trim();
+
+      const res = await postToApi({
+        action: 'checkIn',
+        Name: nameTh,
+        Name_TH: nameTh,
+        Name_EN: nameEn,
+        Department: dept,
+        Costume_Title: costume,
+        Costume: costume,
+        user: { name: nameTh, nameEn, dept, costume },
+      });
+
+      if (!res || res.ok === false) {
+        showBanner((res && res.error) || 'Check-in failed.', 'err');
+        return;
+      }
+
+      if (res.user) {
+        const created = normalizeUser(res.user);
+        state.users = state.users.filter((u) => u.User_ID !== created.User_ID).concat(created);
+        state.stats.usersCount = state.users.length;
+        saveCache();
+        renderAll();
+      }
+
+      e.target.reset();
+      showBanner(`Check-in success: ${nameTh} (${res.user ? res.user.User_ID : ''})`, 'ok');
+      await syncFromServer(true);
+    });
+
+    document.getElementById('voteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const voterId = document.getElementById('voterSelect').value;
+      const nomineeId = document.getElementById('nomineeSelect').value;
+      const reason = document.getElementById('reason').value.trim();
+
+      const res = await postToApi({
+        action: 'vote',
+        Voter_ID: voterId,
+        Nominee_ID: nomineeId,
+        Reason: reason,
+        vote: { voterId, nomineeId, reason },
+      });
+
+      if (!res || res.ok === false) {
+        showBanner((res && res.error) || 'Vote failed.', 'err');
+        return;
+      }
+
+      e.target.reset();
+      showBanner('Vote submitted successfully.', 'ok');
+      await syncFromServer(true);
+    });
+
+    async function toggleSetting(key) {
+      if (!state.isAdmin) return;
+      const nextVal = !Boolean(state.settings[key]);
+      const res = await postToApi({
+        action: 'setSetting',
+        key,
+        value: nextVal,
+        adminPass: ADMIN_PASS,
+        adminPassword: ADMIN_PASS,
+      });
+      if (!res || res.ok === false) {
+        showBanner((res && res.error) || 'Failed to update setting.', 'err');
+        return;
+      }
+      state.settings = { ...state.settings, ...(res.settings || { [key]: nextVal }) };
+      saveCache();
+      renderAll();
+      showBanner(`Updated ${key} = ${nextVal}`, 'ok');
     }
 
-    function exportJSON() {
-      downloadFile('dream-career-gala.json', JSON.stringify(state, null, 2), 'application/json');
-    }
+    document.getElementById('toggleCheckIn').addEventListener('click', () => toggleSetting('CheckIn_Open'));
+    document.getElementById('toggleVoting').addEventListener('click', () => toggleSetting('Voting_Open'));
+    document.getElementById('toggleResults').addEventListener('click', () => toggleSetting('Results_Open'));
 
-    function renderAll() {
-      populateDepartments();
-      renderBadgesAndButtons();
-      renderUsersAndSelects();
-      renderKpis();
-      renderResults();
-      renderAudit();
-    }
+    document.getElementById('resetAllBtn').addEventListener('click', async () => {
+      if (!state.isAdmin) return;
+      if (!confirm('Reset all Users and Votes in Google Sheet?')) return;
+      const res = await postToApi({
+        action: 'resetAll',
+        adminPass: ADMIN_PASS,
+        adminPassword: ADMIN_PASS,
+      });
+      if (!res || res.ok === false) {
+        showBanner((res && res.error) || 'Reset failed.', 'err');
+        return;
+      }
+      state.users = [];
+      state.votes = [];
+      state.audit = [];
+      state.leaderboard = [];
+      state.top3 = [];
+      state.stats = { usersCount: 0, votesCount: 0, validCount: 0, invalidCount: 0 };
+      saveCache();
+      renderAll();
+      showBanner('All data reset.', 'ok');
+    });
 
-    loadLocalState();
+    document.getElementById('exportUsersBtn').addEventListener('click', () => {
+      downloadCsv('users.csv', [
+        ['User_ID', 'Name_TH', 'Name_EN', 'Department', 'Costume'],
+        ...state.users.map((u) => [u.User_ID, u.Name_TH, u.Name_EN, u.Department, u.Costume]),
+      ]);
+    });
+
+    document.getElementById('exportVotesBtn').addEventListener('click', () => {
+      const src = state.audit.length ? state.audit : state.votes;
+      downloadCsv('votes.csv', [
+        ['Vote_ID', 'Timestamp', 'Voter_ID', 'Nominee_ID', 'Reason', 'Status', 'Invalid_Reason'],
+        ...src.map((v) => [v.Vote_ID, v.Timestamp, v.Voter_ID, v.Nominee_ID, v.Reason, v.Status, v.Invalid_Reason]),
+      ]);
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dream-career-gala-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Boot
+    loadCache();
     renderAll();
     syncFromServer(true);
     setInterval(() => syncFromServer(true), 12000);
