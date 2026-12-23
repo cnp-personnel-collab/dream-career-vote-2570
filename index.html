@@ -181,9 +181,14 @@
           <input id="user-costume" required placeholder="ชุดอาชีพในฝัน" class="rounded-xl gala-input px-3.5 py-2.5 text-sm" />
 
           <div class="sm:col-span-2 lg:col-span-4 rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50/50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <label id="lbl-user-photo" for="user-photo" class="block text-xs font-extrabold text-fuchsia-800">รูปชุดที่เข้าร่วมงานวันนี้ (สำหรับขึ้นจอโพเดียม)</label>
-              <input id="user-photo" type="file" accept="image/*" capture="environment" onchange="handlePhotoFileChange(event)" class="block w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-fuchsia-100 file:text-fuchsia-800 hover:file:bg-fuchsia-200" />
+            <div class="space-y-2">
+              <div id="lbl-user-photo" class="block text-xs font-extrabold text-fuchsia-800">รูปชุดที่เข้าร่วมงานวันนี้ (ถ่ายใหม่หรือเลือกจากคลังภาพ)</div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-take-photo" type="button" onclick="triggerPhotoSource('camera')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white hover:bg-fuchsia-700 transition">📷 ถ่ายรูปชุด</button>
+                <button id="btn-pick-gallery" type="button" onclick="triggerPhotoSource('gallery')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white border-2 border-fuchsia-300 text-fuchsia-800 hover:bg-fuchsia-50 transition">🖼️ เลือกจากคลังภาพ</button>
+              </div>
+              <input id="user-photo-camera" type="file" accept="image/*" capture="environment" onchange="handlePhotoFileChange(event)" class="hidden" />
+              <input id="user-photo-gallery" type="file" accept="image/*" onchange="handlePhotoFileChange(event)" class="hidden" />
               <p id="user-photo-hint" class="text-[11px] text-slate-500">รองรับ JPG/PNG/WEBP ระบบจะย่อขนาดอัตโนมัติ</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -376,7 +381,7 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxak7SsRZxeVnXYm86Y2ny1BGb7q6QqezvLwFEug8Mu9SDVcEqvo6X2wKj78r8UWZ9z/exec';
     const ADMIN_PASS = 'Hr12345';
-    const STORAGE_KEY = 'dream_career_gala_v9_state';
+    const STORAGE_KEY = 'dream_career_gala_v10_state';
 
     const DEPARTMENTS_TH = [
       'ฝ่ายบริหาร', 'สุขศึกษาและพลศึกษา', 'ภาษาไทย',
@@ -419,7 +424,9 @@
         lockedDesc: 'กรุณาเข้าสู่ระบบ Admin เพื่อดูผลคะแนนและตารางจัดการ',
         checkinHeading: 'ลงชื่อเข้างาน', seedDemo: 'เติมข้อมูลตัวอย่าง', resetData: 'รีเซ็ตข้อมูล',
         phNameTh: 'ชื่อ-นามสกุล (ไทย)', phNameEn: 'Name (English)', phCostume: 'ชุดอาชีพในฝัน',
-        lblPhoto: 'รูปชุดที่เข้าร่วมงานวันนี้ (สำหรับขึ้นจอโพเดียม)',
+        lblPhoto: 'รูปชุดที่เข้าร่วมงานวันนี้ (ถ่ายใหม่หรือเลือกจากคลังภาพ)',
+        takePhoto: '📷 ถ่ายรูปชุด',
+        pickGallery: '🖼️ เลือกจากคลังภาพ',
         photoHint: 'รองรับ JPG/PNG/WEBP ระบบจะย่อขนาดอัตโนมัติ',
         clearPhoto: 'ลบรูป',
         submitCheckIn: 'ยืนยันลงชื่อ', usersHeading: 'รายชื่อผู้ลงชื่อ',
@@ -463,7 +470,9 @@
         lockedDesc: 'Please sign in as Admin to view results and management tables.',
         checkinHeading: 'Attendee Check-in', seedDemo: 'Seed Demo Data', resetData: 'Reset Data',
         phNameTh: 'Full Name (Thai)', phNameEn: 'Name (English)', phCostume: 'Dream Career Costume',
-        lblPhoto: 'Today’s Costume Photo (for Podium Display)',
+        lblPhoto: 'Today’s Costume Photo (Take Photo or Choose from Gallery)',
+        takePhoto: '📷 Take Photo',
+        pickGallery: '🖼️ Choose from Gallery',
         photoHint: 'JPG/PNG/WEBP supported; auto-resized before upload.',
         clearPhoto: 'Remove',
         submitCheckIn: 'Confirm Check-in', usersHeading: 'Checked-in Attendees',
@@ -561,6 +570,15 @@
       });
     }
 
+    function triggerPhotoSource(source) {
+      const id = source === 'camera' ? 'user-photo-camera' : 'user-photo-gallery';
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = '';
+        el.click();
+      }
+    }
+
     async function handlePhotoFileChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return clearSelectedPhoto();
@@ -583,8 +601,10 @@
       selectedPhotoDataUrl = '';
       selectedPhotoBase64 = '';
       selectedPhotoMime = 'image/jpeg';
-      const input = document.getElementById('user-photo');
-      if (input) input.value = '';
+      const cam = document.getElementById('user-photo-camera');
+      const gal = document.getElementById('user-photo-gallery');
+      if (cam) cam.value = '';
+      if (gal) gal.value = '';
       const img = document.getElementById('user-photo-preview');
       if (img) { img.src = ''; img.classList.add('hidden'); }
       document.getElementById('btn-clear-photo')?.classList.add('hidden');
@@ -624,6 +644,7 @@
       try {
         localStorage.removeItem('dream_career_gala_lang');
         localStorage.removeItem('dream_career_gala_v8_state');
+        localStorage.removeItem('dream_career_gala_v9_state');
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const p = JSON.parse(raw);
@@ -989,6 +1010,8 @@
       document.getElementById('user-name-en').placeholder = t.phNameEn;
       document.getElementById('user-costume').placeholder = t.phCostume;
       document.getElementById('lbl-user-photo').textContent = t.lblPhoto;
+      document.getElementById('btn-take-photo').textContent = t.takePhoto;
+      document.getElementById('btn-pick-gallery').textContent = t.pickGallery;
       document.getElementById('user-photo-hint').textContent = t.photoHint;
       document.getElementById('btn-clear-photo').textContent = t.clearPhoto;
       document.getElementById('btn-submit-checkin').textContent = t.submitCheckIn;
