@@ -434,6 +434,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw3pZkGBQrLN7jtX59RsRId_RVvZW75e7sgIjHwuKKMu7xugmWOctNfLBDo1DOFJvRD/exec';
+    const UPLOAD_API_URL = 'วาง_URL_WEB_APP_บัญชีส่วนตัว_ที่นี่';
     const ADMIN_PASS = 'Hr12345';
     const STORAGE_KEY = 'dream_career_gala_v11_state';
 
@@ -692,6 +693,34 @@
       }
     }
 
+    async function uploadPhotoToPersonalDrive(draft, suggestedName = '') {
+      if (!draft || !draft.base64) return '';
+      if (!UPLOAD_API_URL || UPLOAD_API_URL.includes('วาง_URL_WEB_APP_บัญชีส่วนตัว_ที่นี่')) {
+        throw new Error('ยังไม่ได้ตั้งค่า UPLOAD_API_URL ของบัญชีส่วนตัว');
+      }
+      const res = await fetch(UPLOAD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'uploadPhoto',
+          photoBase64: draft.base64,
+          photoMime: draft.mime || 'image/jpeg',
+          fileName: suggestedName || `costume_${Date.now()}`,
+        }),
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error('Invalid JSON response from upload Web App');
+      }
+      if (!data || data.ok === false || !data.photoUrl) {
+        throw new Error((data && data.error) || 'Upload photo failed');
+      }
+      return String(data.photoUrl).trim();
+    }
+
     function buildRankedLeaderboard(rows = []) {
       const userMap = new Map(state.users.map((u) => [u.User_ID, u]));
       const sorted = [...rows].sort((a, b) => (Number(b.Score ?? 0) - Number(a.Score ?? 0)) || String(a.User_ID || '').localeCompare(String(b.User_ID || '')));
@@ -900,8 +929,15 @@
       const nameEn = document.getElementById('edit-user-name-en').value.trim();
       const dept = document.getElementById('edit-user-department').value.trim();
       const costume = document.getElementById('edit-user-costume').value.trim();
-      const photoUrl = photoDrafts.edit.dataUrl || '';
-      const photoPayload = photoDrafts.edit.base64 ? { photoBase64: photoDrafts.edit.base64, photoMime: photoDrafts.edit.mime } : {};
+
+      let photoUrl = normalizeImageUrl(photoDrafts.edit.dataUrl || '');
+      if (photoDrafts.edit.base64) {
+        try {
+          photoUrl = await uploadPhotoToPersonalDrive(photoDrafts.edit, `${userId}_${nameTh}_${costume}`);
+        } catch (err) {
+          return showMessage('Upload Photo Failed', err.message || 'อัปโหลดรูปเข้า Drive ไม่สำเร็จ', 'err');
+        }
+      }
 
       const updated = normalizeUser({ User_ID: userId, Name_TH: nameTh, Name_EN: nameEn, Department: dept, Costume: costume, Photo_URL: photoUrl });
       state.users = state.users.map((u) => (u.User_ID === userId ? updated : u));
@@ -911,7 +947,7 @@
       const res = await postToApi({
         action: 'updateUser', User_ID: userId,
         Name: nameTh, Name_TH: nameTh, Name_EN: nameEn, Department: dept, Costume_Title: costume, Costume: costume,
-        Photo_URL: photoUrl, ...photoPayload,
+        Photo_URL: photoUrl,
       });
       if (!res || res.ok === false) {
         showMessage('Updated Locally', `อัปเดตบนหน้าเว็บแล้ว (ชีต: ${(res && res.error) || 'ไม่รองรับ updateUser'})`, 'info');
@@ -971,17 +1007,26 @@
       const dept = document.getElementById('user-department').value.trim();
       const costume = document.getElementById('user-costume').value.trim();
       const draft = photoDrafts.checkin;
-      const photoPayload = draft.base64 ? { photoBase64: draft.base64, photoMime: draft.mime } : {};
+
+      let photoUrl = '';
+      if (draft.base64) {
+        try {
+          photoUrl = await uploadPhotoToPersonalDrive(draft, `${nameTh}_${costume}`);
+        } catch (err) {
+          return showMessage('Upload Photo Failed', err.message || 'อัปโหลดรูปเข้า Drive ไม่สำเร็จ', 'err');
+        }
+      }
+
       const res = await postToApi({
         action: 'checkIn',
         Name: nameTh, Name_TH: nameTh, Name_EN: nameEn, Department: dept, Costume_Title: costume, Costume: costume,
-        Photo_URL: draft.dataUrl || '', ...photoPayload,
-        user: { name: nameTh, nameEn, dept, costume, photoUrl: draft.dataUrl || '' },
+        Photo_URL: photoUrl,
+        user: { name: nameTh, nameEn, dept, costume, photoUrl },
       });
       if (!res || res.ok === false) return showMessage('Check-in Failed', (res && res.error) || 'Error', 'err');
       if (res.user) {
         const created = normalizeUser(res.user);
-        if (!created.Photo_URL && draft.dataUrl) created.Photo_URL = draft.dataUrl;
+        if (!created.Photo_URL && photoUrl) created.Photo_URL = normalizeImageUrl(photoUrl);
         state.users = state.users.filter((u) => u.User_ID !== created.User_ID).concat(created);
         state.stats.usersCount = state.users.length; saveState(); renderAll();
       }
@@ -1344,8 +1389,3 @@
   </script>
 </body>
 </html>
-```[cite: 4]
-
-### หมายเหตุสั้นๆ ก่อนอัปโหลด
-* ไฟล์นี้ให้วางใน `index.html` ของ GitHub Pages เท่านั้น (ห้ามวางใน `รหัส.gs` ของ Apps Script)[cite: 4]
-* เมื่อคอมมิตแล้วกด `Ctrl+Shift+R` ที่หน้าเว็บเพื่อล้างแคช แล้วลองลงชื่อทดสอบดูครับ[cite: 4]
