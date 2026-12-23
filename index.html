@@ -433,8 +433,9 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw3pZkGBQrLN7jtX59RsRId_RVvZW75e7sgIjHwuKKMu7xugmWOctNfLBDo1DOFJvRD/exec';
-    const UPLOAD_API_URL = 'https://script.google.com/macros/s/AKfycbwOUGI6lwV0XUHhu_fnmyvYn9_0GHVcGPjH0YpLhIjX6bBeRHM_LPqqAu-hnP5nhL4D/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxak7SsRZxeVnXYm86Y2ny1BGb7q6QqezvLwFEug8Mu9SDVcEqvo6X2wKj78r8UWZ9z/exec';
+    const UPLOAD_API_URL = 'https://script.google.com/macros/s/AKfycbwyJSFkHNUPD2ckTkafkgmUSRUqbhK3e-YbgZWG_ST2zfiBCdZrB8EFO8vGlZwHirGK/exec';
+    const UPLOAD_FOLDER_ID = '1eP2Jftn5u6iG1y7v_X-ExFx-M3ILcdKS';
     const ADMIN_PASS = 'Hr12345';
     const STORAGE_KEY = 'dream_career_gala_v11_state';
 
@@ -563,8 +564,8 @@
     };
 
     const photoDrafts = {
-      checkin: { dataUrl: '', base64: '', mime: 'image/jpeg' },
-      edit: { dataUrl: '', base64: '', mime: 'image/jpeg' },
+      checkin: { dataUrl: '', base64: '', mime: 'image/jpeg', fileName: '' },
+      edit: { dataUrl: '', base64: '', mime: 'image/jpeg', fileName: '' },
     };
 
     function esc(v) {
@@ -581,9 +582,6 @@
         return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`;
       }
       return /^https?:\/\//i.test(s) ? s : '';
-    }
-    function isSafeImageSrc(src) {
-      return Boolean(normalizeImageUrl(src));
     }
     function looksLikeEmail(v) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
@@ -636,7 +634,8 @@
             canvas.width = width; canvas.height = height;
             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve({ dataUrl, base64: dataUrl.split(',')[1] || '', mime: 'image/jpeg' });
+            const baseName = (file.name || 'costume').replace(/\.[^.]+$/, '');
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] || '', mime: 'image/jpeg', fileName: `${baseName}_${Date.now()}.jpg` });
           };
           img.src = reader.result;
         };
@@ -669,12 +668,12 @@
           document.getElementById('btn-clear-photo').classList.remove('hidden');
         }
       } catch (err) {
-        showMessage('Photo Error', err.message || 'ไม่สามารถอ่านไฟล์รูปได้', 'err');
+        showMessage('Upload Photo Failed', err.message || 'ไม่สามารถอ่านไฟล์รูปได้', 'err');
       }
     }
 
     function clearSelectedPhoto(target) {
-      photoDrafts[target] = { dataUrl: '', base64: '', mime: 'image/jpeg' };
+      photoDrafts[target] = { dataUrl: '', base64: '', mime: 'image/jpeg', fileName: '' };
       if (target === 'edit') {
         const cam = document.getElementById('edit-photo-camera');
         const gal = document.getElementById('edit-photo-gallery');
@@ -693,32 +692,35 @@
       }
     }
 
-    async function uploadPhotoToPersonalDrive(draft, suggestedName = '') {
-      if (!draft || !draft.base64) return '';
-      if (!UPLOAD_API_URL || UPLOAD_API_URL.includes('วาง_URL_WEB_APP_บัญชีส่วนตัว_ที่นี่')) {
-        throw new Error('ยังไม่ได้ตั้งค่า UPLOAD_API_URL ของบัญชีส่วนตัว');
+    async function uploadPhotoToPersonalDrive(draft, meta = {}) {
+      if (!draft || !draft.base64) {
+        return { ok: true, url: normalizeImageUrl(draft && draft.dataUrl ? draft.dataUrl : '') };
       }
       const res = await fetch(UPLOAD_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'uploadPhoto',
-          photoBase64: draft.base64,
-          photoMime: draft.mime || 'image/jpeg',
-          fileName: suggestedName || `costume_${Date.now()}`,
+          folderId: UPLOAD_FOLDER_ID,
+          fileName: draft.fileName || `costume_${Date.now()}.jpg`,
+          mimeType: draft.mime || 'image/jpeg',
+          base64: draft.base64,
+          meta,
         }),
       });
-      const text = await res.text();
-      let data;
+      const rawText = await res.text();
+      let data = {};
       try {
-        data = JSON.parse(text);
+        data = JSON.parse(rawText);
       } catch (_) {
-        throw new Error('Invalid JSON response from upload Web App');
+        throw new Error(rawText || 'Invalid upload response from personal Web App');
       }
-      if (!data || data.ok === false || !data.photoUrl) {
-        throw new Error((data && data.error) || 'Upload photo failed');
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || 'Upload Photo Failed');
       }
-      return String(data.photoUrl).trim();
+      const url = normalizeImageUrl(data.url || data.viewUrl || '');
+      if (!url) throw new Error('Upload succeeded but no image URL was returned');
+      return { ok: true, url, fileId: data.fileId || '' };
     }
 
     function buildRankedLeaderboard(rows = []) {
@@ -933,9 +935,10 @@
       let photoUrl = normalizeImageUrl(photoDrafts.edit.dataUrl || '');
       if (photoDrafts.edit.base64) {
         try {
-          photoUrl = await uploadPhotoToPersonalDrive(photoDrafts.edit, `${userId}_${nameTh}_${costume}`);
+          const up = await uploadPhotoToPersonalDrive(photoDrafts.edit, { userId, nameTh, dept, costume, mode: 'edit' });
+          photoUrl = up.url;
         } catch (err) {
-          return showMessage('Upload Photo Failed', err.message || 'อัปโหลดรูปเข้า Drive ไม่สำเร็จ', 'err');
+          return showMessage('Upload Photo Failed', err.message || 'อัปโหลดรูปไม่สำเร็จ', 'err');
         }
       }
 
@@ -1009,11 +1012,12 @@
       const draft = photoDrafts.checkin;
 
       let photoUrl = '';
-      if (draft.base64) {
+      if (draft && draft.base64) {
         try {
-          photoUrl = await uploadPhotoToPersonalDrive(draft, `${nameTh}_${costume}`);
+          const up = await uploadPhotoToPersonalDrive(draft, { nameTh, nameEn, dept, costume, mode: 'checkin' });
+          photoUrl = up.url;
         } catch (err) {
-          return showMessage('Upload Photo Failed', err.message || 'อัปโหลดรูปเข้า Drive ไม่สำเร็จ', 'err');
+          return showMessage('Upload Photo Failed', err.message || 'อัปโหลดรูปไม่สำเร็จ', 'err');
         }
       }
 
@@ -1026,7 +1030,7 @@
       if (!res || res.ok === false) return showMessage('Check-in Failed', (res && res.error) || 'Error', 'err');
       if (res.user) {
         const created = normalizeUser(res.user);
-        if (!created.Photo_URL && photoUrl) created.Photo_URL = normalizeImageUrl(photoUrl);
+        if (!created.Photo_URL && photoUrl) created.Photo_URL = photoUrl;
         state.users = state.users.filter((u) => u.User_ID !== created.User_ID).concat(created);
         state.stats.usersCount = state.users.length; saveState(); renderAll();
       }
