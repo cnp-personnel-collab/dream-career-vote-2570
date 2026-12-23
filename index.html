@@ -16,6 +16,9 @@
       --danger-bg: #fff1f2;
       --danger-border: #fda4af;
       --danger-text: #9f1239;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #065f46;
     }
     * { box-sizing: border-box; }
     body {
@@ -40,6 +43,11 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+    }
+    .alert.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
     }
     .alert.show { display: flex; }
     .stats {
@@ -103,6 +111,34 @@
       cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .preview-box {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .preview-box.show { display: flex; }
+    .preview-box img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .nominee-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+    .nominee-card.show { display: flex; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
     .thumb {
@@ -110,6 +146,15 @@
       display: inline-flex; align-items: center; justify-content: center;
       background: #fdf2f8; cursor: pointer; font-size: 20px;
     }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge.valid { background: #dcfce7; color: #166534; }
+    .badge.invalid { background: #fee2e2; color: #991b1b; }
     .lightbox {
       position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px;
@@ -124,12 +169,12 @@
     <h1>Dream Career Gala 2027</h1>
     <p class="subtitle">ระบบลงชื่อเข้างานและโหวตชุดแฟนซี</p>
 
-    <div id="errorBanner" class="alert">
+    <div id="banner" class="alert">
       <div>
-        <strong id="errorTitle">Check-in Failed</strong>
-        <div id="errorMessage"></div>
+        <strong id="bannerTitle">Check-in Failed</strong>
+        <div id="bannerMessage"></div>
       </div>
-      <button type="button" onclick="hideError()" style="border:0;background:none;font-size:18px;cursor:pointer;">✕</button>
+      <button type="button" onclick="hideBanner()" style="border:0;background:none;font-size:18px;cursor:pointer;color:inherit;">✕</button>
     </div>
 
     <div class="stats">
@@ -164,8 +209,12 @@
           <div><label>อาชีพ / ชุดที่แต่ง</label><input name="costume" required placeholder="เช่น นักบินอวกาศ" /></div>
         </div>
         <div style="margin-top:14px;">
-          <label>รูปชุด (ไม่บังคับหากระบบ Drive ชั่วคราวปิดอยู่)</label>
+          <label>รูปชุด (ระบบจะบีบอัดให้อัตโนมัติ)</label>
           <input type="file" id="photoInput" accept="image/*" />
+          <div id="photoPreviewBox" class="preview-box">
+            <img id="photoPreviewImg" src="" alt="Preview" />
+            <div id="photoPreviewInfo" style="font-size:13px;color:var(--muted);"></div>
+          </div>
         </div>
         <button type="submit" class="btn-primary" id="checkinSubmit">ยืนยันลงชื่อ</button>
       </form>
@@ -178,7 +227,14 @@
           <div><label>ชื่อผู้โหวต (ต้องตรงกับที่ลงชื่อไว้)</label><input name="voterName" required /></div>
           <div>
             <label>ผู้เข้าชิง</label>
-            <select name="nomineeId" id="nomineeSelect" required></select>
+            <select name="nomineeId" id="nomineeSelect" required onchange="updateNomineePreview()"></select>
+          </div>
+        </div>
+        <div id="nomineePreview" class="nominee-card">
+          <span id="nomineeThumb" class="thumb">👗</span>
+          <div>
+            <div id="nomineeName" style="font-weight:700;"></div>
+            <div id="nomineeMeta" style="font-size:13px;color:var(--muted);"></div>
           </div>
         </div>
         <div style="margin-top:14px;">
@@ -206,6 +262,23 @@
         </table>
       </div>
     </section>
+
+    <section class="card">
+      <h2>ประวัติการโหวตล่าสุด</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ผู้โหวต</th>
+              <th>ผู้เข้าชิง</th>
+              <th>สถานะ</th>
+              <th>หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody id="votesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <div id="lightbox" class="lightbox" onclick="closeLightbox()">
@@ -216,15 +289,18 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbw3pZkGBQrLN7jtX59RsRId_RVvZW75e7sgIjHwuKKMu7xugmWOctNfLBDo1DOFJvRD/exec';
 
     let stateUsers = [];
+    let stateVotes = [];
 
-    function showError(title, message) {
-      document.getElementById('errorTitle').textContent = title;
-      document.getElementById('errorMessage').textContent = message;
-      document.getElementById('errorBanner').classList.add('show');
+    function showBanner(title, message, isOk = false) {
+      const el = document.getElementById('banner');
+      document.getElementById('bannerTitle').textContent = title;
+      document.getElementById('bannerMessage').textContent = message;
+      el.classList.toggle('ok', isOk);
+      el.classList.add('show');
     }
 
-    function hideError() {
-      document.getElementById('errorBanner').classList.remove('show');
+    function hideBanner() {
+      document.getElementById('banner').classList.remove('show');
     }
 
     function switchTab(tab) {
@@ -237,7 +313,7 @@
 
     function normalizeImageUrl(url) {
       if (!url) return '';
-      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const match = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (match) return 'https://drive.google.com/uc?export=view&id=' + match[1];
       return url;
     }
@@ -275,6 +351,19 @@
       return canvas.toDataURL('image/jpeg', quality);
     }
 
+    document.getElementById('photoInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      const box = document.getElementById('photoPreviewBox');
+      if (!file) {
+        box.classList.remove('show');
+        return;
+      }
+      const compressed = await compressImage(file);
+      document.getElementById('photoPreviewImg').src = compressed;
+      document.getElementById('photoPreviewInfo').textContent = `${file.name} (พร้อมอัปโหลด)`;
+      box.classList.add('show');
+    });
+
     async function loadState() {
       try {
         const res = await fetch(`${API_URL}?action=state&t=${Date.now()}`);
@@ -282,15 +371,18 @@
         if (!data.ok) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
 
         stateUsers = data.users || [];
+        stateVotes = data.votes || [];
+
         document.getElementById('statUsers').textContent = data.stats?.usersCount ?? stateUsers.length;
-        document.getElementById('statVotes').textContent = data.stats?.votesCount ?? 0;
+        document.getElementById('statVotes').textContent = data.stats?.votesCount ?? stateVotes.length;
         document.getElementById('statValid').textContent = data.stats?.validCount ?? 0;
         document.getElementById('statInvalid').textContent = data.stats?.invalidCount ?? 0;
 
         renderUsersTable(stateUsers);
         renderNominees(stateUsers);
+        renderVotesTable(stateVotes, stateUsers);
       } catch (err) {
-        showError('Load Failed', err.message || String(err));
+        showBanner('Load Failed', err.message || String(err), false);
       }
     }
 
@@ -303,7 +395,7 @@
       tbody.innerHTML = users.slice().reverse().map(u => {
         const imgUrl = normalizeImageUrl(u.photoUrl);
         const photoCell = imgUrl
-          ? `<img class="thumb" src="${imgUrl}" alt="${u.name}" onclick="openLightbox('${imgUrl}')" onerror="this.outerHTML='<span class=thumb>👗</span>'" />`
+          ? `<img class="thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(u.name)}" onclick="openLightbox('${escapeHtml(imgUrl)}')" onerror="this.outerHTML='<span class=thumb>👗</span>'" />`
           : `<span class="thumb">👗</span>`;
         return `
           <tr>
@@ -319,9 +411,57 @@
 
     function renderNominees(users) {
       const select = document.getElementById('nomineeSelect');
+      if (!users.length) {
+        select.innerHTML = '<option value="">ยังไม่มีผู้เข้าชิง</option>';
+        updateNomineePreview();
+        return;
+      }
       select.innerHTML = users.map(u =>
         `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} — ${escapeHtml(u.costume)}</option>`
       ).join('');
+      updateNomineePreview();
+    }
+
+    function updateNomineePreview() {
+      const id = document.getElementById('nomineeSelect').value;
+      const card = document.getElementById('nomineePreview');
+      const user = stateUsers.find(u => u.id === id);
+      if (!user) {
+        card.classList.remove('show');
+        return;
+      }
+      const imgUrl = normalizeImageUrl(user.photoUrl);
+      const thumb = document.getElementById('nomineeThumb');
+      if (imgUrl) {
+        thumb.outerHTML = `<img id="nomineeThumb" class="thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(user.name)}" onclick="openLightbox('${escapeHtml(imgUrl)}')" />`;
+      } else {
+        thumb.outerHTML = `<span id="nomineeThumb" class="thumb">👗</span>`;
+      }
+      document.getElementById('nomineeName').textContent = user.name;
+      document.getElementById('nomineeMeta').textContent = `${user.department} • ${user.costume}`;
+      card.classList.add('show');
+    }
+
+    function renderVotesTable(votes, users) {
+      const tbody = document.getElementById('votesTableBody');
+      if (!votes.length) {
+        tbody.innerHTML = '<tr><td colspan="4">ยังไม่มีประวัติการโหวต</td></tr>';
+        return;
+      }
+      const userMap = Object.fromEntries(users.map(u => [u.id, u]));
+      tbody.innerHTML = votes.slice().reverse().map(v => {
+        const nominee = userMap[v.nomineeId];
+        const nomineeText = nominee ? `${nominee.name} (${nominee.costume})` : v.nomineeId;
+        const isValid = v.status === 'VALID';
+        return `
+          <tr>
+            <td>${escapeHtml(v.voterName)}</td>
+            <td>${escapeHtml(nomineeText)}</td>
+            <td><span class="badge ${isValid ? 'valid' : 'invalid'}">${escapeHtml(v.status)}</span></td>
+            <td>${escapeHtml(v.note || v.reason || '-')}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function escapeHtml(str) {
@@ -332,7 +472,7 @@
 
     document.getElementById('checkinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      hideError();
+      hideBanner();
       const btn = document.getElementById('checkinSubmit');
       btn.disabled = true;
       btn.textContent = 'กำลังบันทึก...';
@@ -361,12 +501,17 @@
         if (!data.ok) throw new Error(data.error || 'ลงชื่อไม่สำเร็จ');
 
         form.reset();
+        document.getElementById('photoPreviewBox').classList.remove('show');
         await loadState();
-        alert(data.skippedDriveUpload
-          ? 'ลงชื่อสำเร็จ (ข้ามการอัปโหลดรูปชั่วคราวตามการตั้งค่า Drive)'
-          : 'ลงชื่อสำเร็จ!');
+        showBanner(
+          'Check-in Success',
+          data.skippedDriveUpload
+            ? 'ลงชื่อสำเร็จ (ข้ามการอัปโหลดรูปชั่วคราวตามการตั้งค่า Drive)'
+            : 'ลงชื่อและบันทึกลงชีตเรียบร้อยแล้ว',
+          true
+        );
       } catch (err) {
-        showError('Check-in Failed', err.message || String(err));
+        showBanner('Check-in Failed', err.message || String(err), false);
       } finally {
         btn.disabled = false;
         btn.textContent = 'ยืนยันลงชื่อ';
@@ -375,7 +520,7 @@
 
     document.getElementById('voteForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      hideError();
+      hideBanner();
       const btn = document.getElementById('voteSubmit');
       btn.disabled = true;
       btn.textContent = 'กำลังส่งคะแนน...';
@@ -399,9 +544,9 @@
 
         form.reset();
         await loadState();
-        alert(`บันทึกการโหวตแล้ว (สถานะ: ${data.vote?.status || 'VALID'})`);
+        showBanner('Vote Recorded', `บันทึกการโหวตแล้ว (สถานะ: ${data.vote?.status || 'VALID'})`, true);
       } catch (err) {
-        showError('Vote Failed', err.message || String(err));
+        showBanner('Vote Failed', err.message || String(err), false);
       } finally {
         btn.disabled = false;
         btn.textContent = 'ส่งคะแนนโหวต';
